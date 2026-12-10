@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier PDF</title>
+<meta name="description" content="Atelier PDF : outil gratuit et sans compte pour réordonner, pivoter, fusionner, insérer et ajouter des signets à tes PDF, directement dans ton navigateur. Tes fichiers ne quittent jamais ton appareil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root{--paper:#EDF0F5;--sheet:#fff;--ink:#16213A;--muted:#566079;--line:#C7CFDE;--accent:#2540E8;--on-accent:#fff;--mark:#FFD84D;--on-mark:#16213A;--err:#B3261E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0F1522;--sheet:#171F31;--ink:#E7EBF6;--muted:#9AA5BF;--line:#2B3650;--accent:#8EA2FF;--on-accent:#0F1522;--err:#FF9A90}}
+:root[data-theme="dark"]{--paper:#0F1522;--sheet:#171F31;--ink:#E7EBF6;--muted:#9AA5BF;--line:#2B3650;--accent:#8EA2FF;--on-accent:#0F1522;--err:#FF9A90}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:36px 20px 64px}
+h1{font:800 clamp(2.6rem,9vw,4rem)/.95 "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 14px}
+.lead{color:var(--muted);max-width:56ch;margin:0 0 30px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;font:600 1rem "IBM Plex Sans",system-ui,sans-serif;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;margin-bottom:-1px;cursor:pointer}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+button:focus-visible,input:focus-visible,.drop:focus-within,.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:24px 22px 28px}
+.sheet section[hidden]{display:none}
+.drop{position:relative;display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--paper)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop b{display:block;font-size:1.05rem;overflow-wrap:anywhere}
+.drop span{color:var(--muted);font-size:.92rem}
+label.f{display:block;margin-top:20px;font-weight:600}
+.f input,.two input{display:block;width:100%;margin-top:6px;font:400 1rem "IBM Plex Sans",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.hint{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-top:14px;align-items:start;min-height:60px}
+.tile{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:4px 4px 4px 14px;padding:6px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.tile.lift{opacity:.35}.tile.swap{box-shadow:0 0 0 3px var(--accent);background:var(--sheet)}.tile.before{box-shadow:-5px 0 0 var(--accent)}.tile.after{box-shadow:5px 0 0 var(--accent)}.tile.sel{outline:3px solid var(--mark)}
+.thumb{position:relative;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;background:#fff;color:#555;border:1px solid var(--line);font-size:.85rem}
+.thumb img{max-width:100%;max-height:100%;display:block;pointer-events:none;transition:transform .2s}
+.num{text-align:center;font-weight:600;font-size:.92rem;margin-top:5px}.num small{color:var(--muted);font-weight:400}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin-top:4px}
+.ib{font:600 .9rem system-ui,sans-serif;min-width:28px;height:28px;padding:0 4px;border:1px solid var(--line);border-radius:7px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.tag{position:absolute;left:3px;top:3px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--mark);color:var(--on-mark);font-size:.72rem;font-weight:600;padding:1px 6px;border-radius:4px}
+.ghost{position:fixed;z-index:50;pointer-events:none;width:80px;aspect-ratio:3/4;overflow:hidden;background:#fff;border:2px solid var(--accent);border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.3);transform:rotate(4deg)}
+.ghost img{width:100%;height:100%;object-fit:contain}
+.empty{grid-column:1/-1;padding:24px 12px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:12px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:16px}
+.srcs.many{display:flex;flex-direction:column;max-height:560px;overflow-y:auto;padding-right:6px}
+.win{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--sheet);margin-top:0}
+.win header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;overflow-wrap:anywhere}
+.win header span:last-child{display:flex;gap:6px;flex:none}
+.win .body{padding:0 12px 12px;overflow:auto;max-height:340px}
+.win.res{margin-top:16px;border-top:4px solid var(--accent)}.win.res .body{max-height:none}
+.go{margin-top:24px;font:600 1rem "IBM Plex Sans",system-ui,sans-serif;padding:12px 24px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);cursor:pointer}
+.msg{display:none;margin:16px 0 0;padding:10px 12px;border-radius:8px;background:var(--mark);color:var(--on-mark);font-weight:600}
+.msg.err{background:none;color:var(--err);border:1px solid var(--err)}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row span{flex:1;overflow-wrap:anywhere}
+.mini{font:600 .92rem "IBM Plex Sans",system-ui,sans-serif;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.two{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.two input{margin:0}
+.note{margin-top:26px;color:var(--muted);font-size:.9rem}
+.num.grip{background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:7px 0;cursor:grab;touch-action:none}
+.ov{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:rgba(8,12,22,.94);color:#fff}.ov[hidden]{display:none}
+.ovh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;font-weight:600}
+.ovb{flex:1;min-height:0;overflow:auto;padding:0 12px}.ovb.one{display:grid;place-items:center}
+.ovb.one img{max-width:100%;max-height:calc(100vh - 190px);background:#fff;border-radius:4px;transition:transform .2s}
+.ovb.all figure{margin:0 auto 18px;max-width:760px}.ovb.all img{display:block;width:100%;background:#fff;border-radius:4px}.ovb.all figcaption{text-align:center;padding:6px 0;font-weight:600}
+.ovf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.ovf input{width:72px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.tile{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(5px);opacity:0}}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Atelier PDF</h1>
+<p class="lead">Dépose tes PDF scannés, vois leurs pages, puis déplace-les, pivote-les, fusionne-les ou marque-les. Tout se passe dans ton navigateur : tes fichiers ne quittent jamais ton appareil.</p>
+<div class="tabs" role="tablist">
+<button role="tab" data-t="t1" aria-selected="true">Réorganiser et pivoter</button>
+<button role="tab" data-t="t2" aria-selected="false">Fusionner et insérer</button>
+<button role="tab" data-t="t3" aria-selected="false">Signets</button>
+</div>
+<div class="sheet">
+<p id="warn" class="msg err" role="status">Les aperçus n’ont pas pu s’afficher. Les pages restent utilisables grâce à leur numéro.</p>
+<section id="t1"></section>
+<section id="t2" hidden></section>
+<section id="t3" hidden></section>
+</div>
+<p class="note">Gratuit, sans compte et sans publicité. Le fichier de départ n’est jamais modifié : tu télécharges un nouveau PDF. Les PDF protégés par un mot de passe ne sont pas pris en charge.</p>
+</main>
+<div id="ov" class="ov" role="dialog" aria-modal="true" aria-label="Aperçu des pages" hidden><div class="ovh"><span id="ovt"></span><button id="ovx" class="mini" type="button">Fermer</button></div><div id="ovb" class="ovb"></div><div id="ovf" class="ovf"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const {PDFDocument,degrees,PDFHexString,PDFName}=PDFLib;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const srcs={},marks=[],cur={},m=[],PAL=["#2540E8","#E8590C","#2F9E44","#AE3EC9","#C2255C"];
+const BAD="Ce fichier n’est pas un PDF lisible (ou il est protégé par un mot de passe).";
+let dl=null,sid=0,lastDrag=0,chain=Promise.resolve(),bchain=Promise.resolve();const tc=new Map(),bc=new Map();
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+
+const color=id=>PAL[(+id.slice(1)-1)%PAL.length];
+const pages=s=>Array.from({length:s.n},(_,i)=>({src:s.id,i,rot:0}));
+const addPdf=n=>{n=n.trim()||"resultat";return /\.pdf$/i.test(n)?n:n+".pdf"};
+const base=s=>s.name.replace(/\.pdf$/i,"");
+const say=(sec,t,err)=>{const e=$(".msg",sec);e.textContent=t;e.className="msg"+(err?" err":"");e.style.display="block"};
+const warn=()=>{$("#warn").style.display="block"};
+async function addSrc(f){
+  const bytes=new Uint8Array(await f.arrayBuffer()),lib=await PDFDocument.load(bytes);
+  const s={id:"s"+(++sid),name:f.name,bytes,n:lib.getPageCount(),pj:null};
+  try{s.pj=await pdfjsLib.getDocument({data:bytes.slice()}).promise}catch(e){}
+  srcs[s.id]=s;return s;
+}
+function thumb(id,i){
+  const k=id+":"+i;
+  if(!tc.has(k))tc.set(k,new Promise(res=>{chain=chain.then(async()=>{
+    try{
+      const s=srcs[id];if(!s||!s.pj)return res(null);
+      const pg=await s.pj.getPage(i+1),v=pg.getViewport({scale:150/pg.getViewport({scale:1}).width});
+      const c=document.createElement("canvas");c.width=v.width;c.height=v.height;
+      await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;
+      res(c.toDataURL("image/jpeg",.7));
+    }catch(e){res(null)}
+  })}));
+  return tc.get(k);
+}
+const btn=(txt,fn,aria,cls)=>{const b=document.createElement("button");b.type="button";b.className=cls||"mini";b.textContent=txt;if(aria)b.setAttribute("aria-label",aria);b.onclick=e=>{e.stopPropagation();fn()};b.onpointerdown=e=>e.stopPropagation();return b};
+
+const ov=$("#ov"),ovb=$("#ovb"),ovf=$("#ovf"),ovt=$("#ovt");let vw=null;
+const big=(id,i)=>{const k=id+":"+i;if(!bc.has(k))bc.set(k,new Promise(res=>{bchain=bchain.then(async()=>{try{const s=srcs[id];if(!s||!s.pj)return res(null);const pg=await s.pj.getPage(i+1),w0=pg.getViewport({scale:1}).width,v=pg.getViewport({scale:Math.min(1000,Math.max(720,innerWidth*(devicePixelRatio||1)))/w0});const c=document.createElement("canvas");c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;res(c.toDataURL("image/jpeg",.85))}catch(e){res(null)}})}));return bc.get(k)};
+const closeV=()=>{ov.hidden=true;ovb.replaceChildren();ovf.replaceChildren();vw=null;document.body.style.overflow=""};
+const showImg=(it,im)=>{im.alt="Page "+(it.i+1);big(it.src,it.i).then(u=>{if(u)im.src=u;else im.replaceWith("Aperçu indisponible")});im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.7)":""):""};
+function openOne(g,pos){
+  vw={g,pos};ov.hidden=false;document.body.style.overflow="hidden";ovb.className="ovb one";ovb.replaceChildren();ovf.replaceChildren();
+  const it=g.items[pos],im=new Image();showImg(it,im);ovb.append(im);
+  ovt.textContent="Page "+(pos+1)+" sur "+g.items.length+(g.opt.origin?" (page "+(it.i+1)+" de "+srcs[it.src].name+")":"");
+  const nav=d=>{const j=pos+d;if(j>=0&&j<g.items.length)openOne(g,j)};
+  ovf.append(btn("‹ Précédente",()=>nav(-1)),btn("Suivante ›",()=>nav(1)));
+  if(g.opt.drop){const inp=document.createElement("input");inp.type="number";inp.min=1;inp.max=g.items.length;inp.value=pos+1;inp.setAttribute("aria-label","Nouvelle position");
+    ovf.append(inp,btn("Déplacer ici",()=>{const j=Math.min(g.items.length,Math.max(1,+inp.value||1))-1;g.items.splice(pos,1);g.items.splice(j,0,it);g.render();openOne(g,j)}))}
+  if(g.opt.add)ovf.append(btn("＋ Ajouter au PDF final",()=>g.opt.add(it)));
+}
+function openAll(items,title){
+  if(!items.length)return;vw={all:1};ov.hidden=false;document.body.style.overflow="hidden";ovb.className="ovb all";ovb.replaceChildren();ovf.replaceChildren();ovt.textContent=title+", "+items.length+" pages";
+  const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);showImg(e.target._it,e.target)}}),{root:ovb,rootMargin:"800px"}):null;
+  items.forEach((it,k)=>{const f=document.createElement("figure"),im=new Image(),c=document.createElement("figcaption");c.textContent="Page "+(k+1);im.alt="Page "+(k+1);im.style.minHeight="200px";f.append(im,c);ovb.append(f);im._it=it;io?io.observe(im):showImg(it,im)});
+}
+$("#ovx").onclick=closeV;
+document.addEventListener("keydown",e=>{if(ov.hidden)return;if(e.key==="Escape")closeV();else if(vw&&vw.g&&e.target.tagName!=="INPUT"){const j=vw.pos+(e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0);if(j!==vw.pos&&j>=0&&j<vw.g.items.length)openOne(vw.g,j)}});
+
+function mkTile(it,pos,g){
+  const o=g.opt,t=document.createElement("div");t.className="tile";t.dataset.i=pos;t.oncontextmenu=e=>e.preventDefault();
+  if(o.color)t.style.borderTop="4px solid "+color(it.src);
+  const th=document.createElement("div"),im=new Image();th.className="thumb";im.alt="Page "+(it.i+1);im.draggable=false;th.append(im);
+  const turn=()=>{im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.72)":""):""};turn();
+  thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend("p. "+(it.i+1));warn()}});
+  if(o.tag){const s=o.tag(it);if(s){const tg=document.createElement("span");tg.className="tag";tg.textContent="🔖 "+s;th.append(tg)}}
+  const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(pos+1);
+  if(o.origin){const s=document.createElement("small");s.textContent=" (p. "+(it.i+1)+")";n.append(s)}
+  const bar=document.createElement("div");bar.className="bar";
+  const go=d=>{const j=pos+d;[g.items[pos],g.items[j]]=[g.items[j],g.items[pos]];g.render()};
+  if(o.move){if(pos>0)bar.append(btn("‹",()=>go(-1),"Reculer d’une place","ib"));if(pos<g.items.length-1)bar.append(btn("›",()=>go(1),"Avancer d’une place","ib"))}
+  if(o.rot){bar.append(btn("↺",()=>{it.rot=(it.rot+270)%360;turn()},"Pivoter à gauche","ib"),btn("↻",()=>{it.rot=(it.rot+90)%360;turn()},"Pivoter à droite","ib"))}
+  if(o.add)bar.append(btn("＋",()=>o.add(it),"Ajouter au PDF final","ib"));
+  if(o.del)bar.append(btn("✕",()=>{g.items.splice(pos,1);g.render()},"Retirer cette page","ib"));
+  if(o.pick){t.style.cursor="pointer";t.onclick=()=>o.pick(it);if(g.selI===it.i)t.classList.add("sel");bar.append(btn("🔍",()=>openOne(g,pos),"Agrandir cette page","ib"))}
+  else t.onclick=()=>{if(Date.now()-lastDrag>300)openOne(g,pos)};
+  if(o.drag){t.onpointerdown=e=>press(e,t,it,g,false);n.onpointerdown=e=>{e.stopPropagation();press(e,t,it,g,true)}}
+  t.append(th,n,bar);return t;
+}
+function Grid(el,opt){
+  const g={el,opt,items:[],selI:null};
+  g.render=()=>{
+    el.replaceChildren();
+    if(!g.items.length){const e=document.createElement("div");e.className="empty";e.textContent=opt.empty||"Aucune page.";el.append(e)}
+    else g.items.forEach((it,i)=>el.append(mkTile(it,i,g)));
+  };
+  el._g=g;if(opt.drop)el.dataset.drop="1";return g;
+}
+
+function press(e,tile,it,g,now){
+  if(e.button>0)return;
+  const sx=e.clientX,sy=e.clientY,touch=e.pointerType!=="mouse"&&!now;let on=false,timer=null,tgt=null,ghost=null;
+  const tm=ev=>{if(on)ev.preventDefault()};
+  const clear=()=>$$(".before,.after,.swap").forEach(x=>x.classList.remove("before","after","swap"));
+  const place=ev=>{ghost.style.left=ev.clientX-40+"px";ghost.style.top=ev.clientY-50+"px"};
+  const begin=ev=>{on=true;tile.classList.add("lift");ghost=document.createElement("div");ghost.className="ghost";const im=$("img",tile);if(im)ghost.append(im.cloneNode());document.body.append(ghost);place(ev)};
+  const end=()=>{clearTimeout(timer);document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",end);document.removeEventListener("touchmove",tm);clear();tile.classList.remove("lift");if(ghost)ghost.remove()};
+  const up=()=>{const was=on,t=tgt;end();if(was)lastDrag=Date.now();if(was&&t)drop(it,g,t)};
+  const move=ev=>{
+    if(!on){const d=Math.hypot(ev.clientX-sx,ev.clientY-sy);if(touch){if(d>10)end()}else if(d>5)begin(ev);return}
+    place(ev);clear();tgt=null;
+    if(ev.clientY<70)scrollBy(0,-14);else if(ev.clientY>innerHeight-70)scrollBy(0,14);
+    const el=document.elementFromPoint(ev.clientX,ev.clientY),ge=el&&el.closest(".grid[data-drop]");if(!ge)return;
+    const te=el.closest(".tile");
+    if(te&&te.parentElement===ge){const r=te.getBoundingClientRect(),i=+te.dataset.i,f=(ev.clientX-r.left)/r.width;if(ge._g===g&&f>.3&&f<.7){if(te!==tile){te.classList.add("swap");tgt={g,swap:i}}}else{const after=f>.5;te.classList.add(after?"after":"before");tgt={g:ge._g,idx:after?i+1:i}}}
+    else tgt={g:ge._g,idx:ge._g.items.length};
+  };
+  document.addEventListener("pointermove",move);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",end);
+  document.addEventListener("touchmove",tm,{passive:false});
+  if(touch)timer=setTimeout(()=>begin(e),260);
+}
+function drop(it,g,t){
+  if(t.swap!=null){const a=g.items.indexOf(it),b=t.swap;[g.items[a],g.items[b]]=[g.items[b],g.items[a]];g.render();return}
+  const to=t.g;let idx=t.idx;
+  if(g===to){const from=g.items.indexOf(it);g.items.splice(from,1);if(from<idx)idx--;g.items.splice(idx,0,it)}
+  else to.items.splice(idx,0,{src:it.src,i:it.i,rot:it.rot||0});
+  to.render();
+}
+
+async function build(items){
+  const doc=await PDFDocument.create(),sd={},q={},used=new Set();
+  for(const id of new Set(items.map(x=>x.src))){
+    sd[id]=await PDFDocument.load(srcs[id].bytes);
+    const idx=[...new Set(items.filter(x=>x.src===id).map(x=>x.i))];
+    (await doc.copyPages(sd[id],idx)).forEach((p,k)=>{q[id+":"+idx[k]]=p});
+  }
+  for(const it of items){
+    const k=it.src+":"+it.i;let p;
+    if(!used.has(k)){used.add(k);p=q[k]}else p=(await doc.copyPages(sd[it.src],[it.i]))[0];
+    if(it.rot)p.setRotation(degrees(((p.getRotation().angle+it.rot)%360+360)%360));
+    doc.addPage(p);
+  }
+  return doc;
+}
+function outline(doc,items){
+  const ctx=doc.context,pg=doc.getPages(),root=ctx.nextRef(),refs=items.map(()=>ctx.nextRef());
+  items.forEach((it,i)=>{
+    const d={Title:PDFHexString.fromText(it.title),Parent:root,Dest:ctx.obj([pg[it.page-1].ref,"Fit"])};
+    if(i>0)d.Prev=refs[i-1];if(i<items.length-1)d.Next=refs[i+1];
+    ctx.assign(refs[i],ctx.obj(d));
+  });
+  ctx.assign(root,ctx.obj({Type:"Outlines",First:refs[0],Last:refs[refs.length-1],Count:items.length}));
+  doc.catalog.set(PDFName.of("Outlines"),root);
+}
+
+const D=(multi,sub)=>`<label class="drop"><input type="file" accept="application/pdf,.pdf" ${multi?"multiple":""}><b>${multi?"Dépose des PDF ici":"Dépose un PDF ici"}</b><span>${sub||"ou clique pour le choisir"}</span></label>`;
+const N=`<label class="f">Nom du PDF créé<input class="name" type="text" placeholder="resultat" autocomplete="off"></label><p class="hint">L’extension .pdf est ajoutée automatiquement.</p>`;
+const G=`<button class="go" type="button">Créer le PDF</button><p class="msg" role="status"></p>`;
+$("#t1").innerHTML=D()+`<p class="hint">Touche une page pour l’agrandir. Pour la déplacer, maintiens appuyée la poignée ≡ sous la page, puis glisse-la où tu veux : près du bord d’une page, elle s’insère avant ou après ; au milieu d’une page, elles échangent leurs places (dans l’agrandissement, tu peux aussi saisir sa nouvelle position). Les boutons la reculent ‹, l’avancent ›, la pivotent ↺ ↻ ou la retirent ✕.</p><div class="grid" id="g1"></div><p><button class="mini" id="rst" type="button">Remettre l’ordre d’origine</button> <button class="mini" id="v1" type="button">Voir tout le PDF</button></p>`+N+G;
+$("#t2").innerHTML=D(true,"Les PDF chargés s’affichent ci-dessous, dans l’ordre de chargement")+`<p class="hint">Glisse des pages vers le PDF final, ou touche ＋ sous une page. « Tout ajouter » place un PDF entier : pour en insérer un dans un autre, ajoute le premier en entier, puis glisse les pages de l’autre à l’endroit voulu.</p><div id="srcs" class="srcs"></div><div class="win res"><header><span>PDF final</span><span><button class="mini" id="v2" type="button">Voir tout</button><button class="mini" id="clr" type="button">Vider</button></span></header><div class="body"><div class="grid" id="g2"></div></div></div>`+N+G;
+$("#t3").innerHTML=D()+`<p class="hint">Touche une page pour la choisir (🔍 pour l’agrandir), puis donne un titre au signet.</p><p><button class="mini" id="v3" type="button">Voir tout le PDF</button></p><div class="grid" id="g3"></div><div class="two"><input class="mt" type="text" placeholder="Titre, ex. Chapitre 1" aria-label="Titre du signet"><button class="mini" id="addm" type="button">Ajouter à la page choisie</button></div><p class="hint" id="sel">Aucune page choisie.</p><div class="list"></div>`+N+G;
+
+$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$$(".sheet section").forEach(s=>s.hidden=s.id!==b.dataset.t)});
+
+function rows(el,arr,label,after){
+  el.replaceChildren();
+  arr.forEach((x,i)=>{const r=document.createElement("div"),t=document.createElement("span");r.className="row";t.textContent=label(x);r.append(t,btn("✕",()=>{arr.splice(i,1);rows(el,arr,label,after);after()},"Retirer"));el.append(r)});
+}
+const wire=(sec,fn)=>{
+  const lab=$(".drop",sec),inp=$("input",lab),h=async fs=>{try{await fn(fs,lab)}catch(e){say(sec,BAD,1)}};
+  inp.onchange=()=>{h([...inp.files]);inp.value=""};
+  lab.ondragover=e=>{e.preventDefault();lab.classList.add("over")};lab.ondragleave=()=>lab.classList.remove("over");
+  lab.ondrop=e=>{e.preventDefault();lab.classList.remove("over");h([...e.dataTransfer.files])};
+};
+const one=(key,g)=>async(fs,lab)=>{
+  if(!fs[0])return;const s=await addSrc(fs[0]);cur[key]=s;g.items=pages(s);g.render();
+  $("b",lab).textContent=s.name;$("span",lab).textContent=s.n+" pages";
+};
+
+const g1=Grid($("#g1"),{drag:1,drop:1,move:1,rot:1,del:1,empty:"Dépose un PDF pour voir ses pages."});g1.render();
+wire($("#t1"),one("t1",g1));
+$("#rst").onclick=()=>{if(cur.t1){g1.items=pages(cur.t1);g1.render()}};
+$("#v1").onclick=()=>openAll(g1.items,"PDF en cours");
+
+const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,empty:"Glisse des pages ici (ou touche ＋ sous une page)."});g2.render();
+function renderSrcs(){
+  const box=$("#srcs");box.replaceChildren();box.className="srcs"+(m.length>2?" many":"");
+  m.forEach(id=>{
+    const s=srcs[id],w=document.createElement("div"),h=document.createElement("header"),t=document.createElement("span"),bar=document.createElement("span");
+    w.className="win";w.style.borderTop="4px solid "+color(id);t.textContent=s.name+", "+s.n+" pages";
+    bar.append(btn("Voir",()=>openAll(pages(s),s.name),"Voir tout ce PDF"),btn("Tout ajouter",()=>{pages(s).forEach(p=>g2.items.push(p));g2.render()}),btn("✕",()=>{m.splice(m.indexOf(id),1);g2.items=g2.items.filter(x=>x.src!==id);renderSrcs();g2.render()},"Retirer ce PDF"));
+    h.append(t,bar);
+    const body=document.createElement("div"),ge=document.createElement("div");body.className="body";ge.className="grid";body.append(ge);w.append(h,body);box.append(w);
+    const g=Grid(ge,{drag:1,add:it=>{g2.items.push({src:it.src,i:it.i,rot:0});g2.render()}});g.items=pages(s);g.render();
+  });
+}
+wire($("#t2"),async fs=>{for(const f of fs){const s=await addSrc(f);m.push(s.id)}renderSrcs()});
+$("#clr").onclick=()=>{g2.items=[];g2.render()};
+$("#v2").onclick=()=>openAll(g2.items,"PDF final");
+
+const g3=Grid($("#g3"),{tag:it=>{const k=marks.find(x=>x.page===it.i+1);return k&&k.title},empty:"Dépose un PDF pour voir ses pages.",
+  pick:it=>{g3.selI=it.i;g3.render();$("#sel").textContent="Page "+(it.i+1)+" choisie."}});g3.render();
+const t3=$("#t3"),redo3=()=>{rows($(".list",t3),marks,x=>x.title+", page "+x.page,redo3);g3.render()};
+wire(t3,async(fs,lab)=>{await one("t3",g3)(fs,lab);marks.length=0;g3.selI=null;$("#sel").textContent="Aucune page choisie.";redo3()});
+$("#v3").onclick=()=>openAll(g3.items,"PDF en cours");
+$("#addm").onclick=()=>{
+  const ti=$(".mt",t3),title=ti.value.trim();
+  if(!cur.t3){say(t3,"Dépose d’abord un PDF.",1);return}
+  if(g3.selI==null){say(t3,"Choisis d’abord une page.",1);return}
+  if(!title){say(t3,"Donne un titre au signet.",1);return}
+  marks.push({title,page:g3.selI+1});ti.value="";redo3();
+};
+
+const run={
+  t1:async()=>{if(!cur.t1)throw"Dépose d’abord un PDF.";if(!g1.items.length)throw"Il ne reste aucune page.";return[await build(g1.items),base(cur.t1)+"-modifie"]},
+  t2:async()=>{if(!g2.items.length)throw"Le PDF final est vide : glisse des pages dedans.";return[await build(g2.items),"fusion"]},
+  t3:async()=>{
+    if(!cur.t3)throw"Dépose d’abord un PDF.";if(!marks.length)throw"Ajoute au moins un signet.";
+    const doc=await PDFDocument.load(cur.t3.bytes);outline(doc,marks.slice().sort((a,b)=>a.page-b.page));return[doc,base(cur.t3)+"-signets"];
+  }
+};
+$$(".sheet section").forEach(sec=>{$(".go",sec).onclick=async()=>{
+  try{
+    const [doc,def]=await run[sec.id](),bytes=await doc.save(),fn=addPdf($(".name",sec).value||def);
+    if(!dl){say(sec,"Le téléchargement n’est pas disponible ici. Ouvre la page dans claude.ai.",1);return}
+    await dl.save({filename:fn,data:bytes});say(sec,"OK : "+fn+" créé.");
+  }catch(e){
+    say(sec,typeof e==="string"?e:(e&&e.code==="declined"?"Téléchargement annulé.":(e&&e.code?"Impossible d’enregistrer le fichier ("+e.code+").":BAD)),1);
+  }
+}});
+</script>
+</body>
+</html>
