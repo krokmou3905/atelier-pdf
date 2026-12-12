@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Atelier PDF",
+  "short_name": "Atelier PDF",
+  "description": "Réorganise, pivote, fusionne et ajoute des signets à tes PDF, hors-ligne, sans compte. Tes fichiers ne quittent jamais ton appareil.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#EDF0F5",
+  "theme_color": "#EDF0F5",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

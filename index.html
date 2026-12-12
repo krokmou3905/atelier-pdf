@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atelier PDF</title>
 <meta name="description" content="Atelier PDF: a free tool, no account needed, to reorder, rotate, merge, insert and bookmark your PDFs right in your browser. Your files never leave your device.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#EDF0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1522" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atelier PDF">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,9 +21,7 @@
 <meta property="og:image" content="https://krokmou3905.github.io/atelier-pdf/og-image.png">
 <meta property="og:url" content="https://krokmou3905.github.io/atelier-pdf/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{--paper:#EDF0F5;--sheet:#fff;--ink:#16213A;--muted:#566079;--line:#C7CFDE;--accent:#2540E8;--on-accent:#fff;--mark:#FFD84D;--on-mark:#16213A;--err:#B3261E;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0F1522;--sheet:#171F31;--ink:#E7EBF6;--muted:#9AA5BF;--line:#2B3650;--accent:#8EA2FF;--on-accent:#0F1522;--err:#FF9A90}}
@@ -103,14 +108,14 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <p class="note" data-i="note"></p>
 </main>
 <div id="ov" class="ov" role="dialog" aria-modal="true" data-al="ovlabel" hidden><div class="ovh"><span id="ovt"></span><button id="ovx" class="mini" type="button" data-i="close"></button></div><div id="ovb" class="ovb"></div><div id="ovf" class="ovf"></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
 <script>
 const {PDFDocument,degrees,PDFHexString,PDFName}=PDFLib;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const srcs={},marks=[],cur={},m=[],PAL=["#2540E8","#E8590C","#2F9E44","#AE3EC9","#C2255C"];
 let dl=null,sid=0,lastDrag=0,chain=Promise.resolve(),bchain=Promise.resolve();const tc=new Map(),bc=new Map();
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="vendor/pdf.worker.min.js";
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 
 
@@ -374,6 +379,7 @@ ls.innerHTML=Object.keys(NAMES).map(k=>`<option value="${k}">${NAMES[k]}</option
 ls.value=lang;
 ls.onchange=()=>{lang=ls.value;try{localStorage.setItem("atelier-lang",lang)}catch(e){}applyLang()};
 applyLang();
+if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 </script>
 </body>
 </html>
