@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atelier PDF</title>
-<meta name="description" content="Atelier PDF : outil gratuit et sans compte pour réordonner, pivoter, fusionner, insérer et ajouter des signets à tes PDF, directement dans ton navigateur. Tes fichiers ne quittent jamais ton appareil.">
+<meta name="description" content="Atelier PDF: a free tool, no account needed, to reorder, rotate, merge, insert and bookmark your PDFs right in your browser. Your files never leave your device.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Atelier PDF">
-<meta property="og:description" content="Réorganiser, fusionner et ajouter des signets à tes PDF — gratuit, sans compte.">
+<meta property="og:description" content="Reorder, merge and bookmark your PDFs — free, no account.">
 <meta property="og:image" content="https://krokmou3905.github.io/atelier-pdf/og-image.png">
 <meta property="og:url" content="https://krokmou3905.github.io/atelier-pdf/">
 <meta name="twitter:card" content="summary_large_image">
@@ -76,40 +76,77 @@ label.f{display:block;margin-top:20px;font-weight:600}
 .ovf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
 .ovf input{width:72px;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.tile{animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(5px);opacity:0}}}
+.lang{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 18px;color:var(--muted);font-weight:600}
+.lang #lflag svg{display:block;width:30px;height:20px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+:root[dir="rtl"] .lang{justify-content:flex-start}
+.grid,.srcs,.ovb.all{direction:ltr}
+.lang select{font:400 1rem "IBM Plex Sans",system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink);cursor:pointer}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
 <main class="wrap">
+<div class="lang"><span id="lflag" aria-hidden="true"></span><label for="lsel" data-i="langLab"></label><select id="lsel"></select></div>
 <h1>Atelier PDF</h1>
-<p class="lead">Dépose tes PDF scannés, vois leurs pages, puis déplace-les, pivote-les, fusionne-les ou marque-les. Tout se passe dans ton navigateur : tes fichiers ne quittent jamais ton appareil.</p>
+<p class="lead" data-i="lead"></p>
 <div class="tabs" role="tablist">
-<button role="tab" data-t="t1" aria-selected="true">Réorganiser et pivoter</button>
-<button role="tab" data-t="t2" aria-selected="false">Fusionner et insérer</button>
-<button role="tab" data-t="t3" aria-selected="false">Signets</button>
+<button role="tab" data-t="t1" aria-selected="true" data-i="tab1"></button>
+<button role="tab" data-t="t2" aria-selected="false" data-i="tab2"></button>
+<button role="tab" data-t="t3" aria-selected="false" data-i="tab3"></button>
 </div>
 <div class="sheet">
-<p id="warn" class="msg err" role="status">Les aperçus n’ont pas pu s’afficher. Les pages restent utilisables grâce à leur numéro.</p>
+<p id="warn" class="msg err" role="status" data-i="warn"></p>
 <section id="t1"></section>
 <section id="t2" hidden></section>
 <section id="t3" hidden></section>
 </div>
-<p class="note">Gratuit, sans compte et sans publicité. Le fichier de départ n’est jamais modifié : tu télécharges un nouveau PDF. Les PDF protégés par un mot de passe ne sont pas pris en charge.</p>
+<p class="note" data-i="note"></p>
 </main>
-<div id="ov" class="ov" role="dialog" aria-modal="true" aria-label="Aperçu des pages" hidden><div class="ovh"><span id="ovt"></span><button id="ovx" class="mini" type="button">Fermer</button></div><div id="ovb" class="ovb"></div><div id="ovf" class="ovf"></div></div>
+<div id="ov" class="ov" role="dialog" aria-modal="true" data-al="ovlabel" hidden><div class="ovh"><span id="ovt"></span><button id="ovx" class="mini" type="button" data-i="close"></button></div><div id="ovb" class="ovb"></div><div id="ovf" class="ovf"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const {PDFDocument,degrees,PDFHexString,PDFName}=PDFLib;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const srcs={},marks=[],cur={},m=[],PAL=["#2540E8","#E8590C","#2F9E44","#AE3EC9","#C2255C"];
-const BAD="Ce fichier n’est pas un PDF lisible (ou il est protégé par un mot de passe).";
 let dl=null,sid=0,lastDrag=0,chain=Promise.resolve(),bchain=Promise.resolve();const tc=new Map(),bc=new Map();
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
 
+
+const L={
+en:{langLab:"Language",lead:"Drop your scanned PDFs, see their pages, then move, rotate, merge or bookmark them. Everything happens in your browser: your files never leave your device.",meta:"Atelier PDF: a free tool, no account needed, to reorder, rotate, merge, insert and bookmark your PDFs right in your browser.",tab1:"Reorder and rotate",tab2:"Merge and insert",tab3:"Bookmarks",warn:"Previews couldn’t be displayed. Pages remain usable through their numbers.",note:"Free, no account and no ads. The original file is never modified: you download a new PDF. Password-protected PDFs are not supported.",ovlabel:"Page preview",close:"Close",bad:"This file isn’t a readable PDF (or it is password-protected).",back1:"Move back one place",fwd1:"Move forward one place",rotL:"Rotate left",rotR:"Rotate right",addFinal:"Add to final PDF",rmPage:"Remove this page",zoom:"Enlarge this page",pageN:"Page {0}",pN:"p. {0}",emptyPdf:"Drop a PDF to see its pages.",emptyG2:"Drag pages here (or tap ＋ under a page).",unavail:"Preview unavailable",pageOf:"Page {0} of {1}",pageFrom:" (page {0} of {1})",prev:"‹ Previous",next:"Next ›",newPos:"New position",moveHere:"Move here",nPages:"{0} pages",ovTitle:"{0}, {1} pages",current:"Current PDF",final:"Final PDF",view:"View",viewAll:"View all",viewWhole:"View whole PDF",viewThis:"View this whole PDF",addAll:"Add all",rmPdf:"Remove this PDF",dropMany:"Drop PDFs here",dropOne:"Drop a PDF here",dropSub:"or click to choose one",dropSubMany:"Loaded PDFs appear below, in loading order",nameLab:"Name of the new PDF",nameph:"result",nameHint:"The .pdf extension is added automatically.",create:"Create PDF",hint1:"Tap a page to enlarge it. To move it, press and hold the ≡ handle under the page, then drag it where you want: near the edge of a page it is inserted before or after; in the middle of a page they swap places (in the enlarged view you can also type its new position). The buttons move it back ‹, forward ›, rotate it ↺ ↻ or remove it ✕.",reset:"Restore original order",hint2:"Drag pages to the final PDF, or tap ＋ under a page. “Add all” places a whole PDF: to insert one into another, add the first in full, then drag pages of the other to the right spot.",clear:"Clear",hint3:"Tap a page to select it (🔍 to enlarge), then give the bookmark a title.",mtph:"Title, e.g. Chapter 1",mtal:"Bookmark title",addm:"Add to selected page",noSel:"No page selected.",picked:"Page {0} selected.",bmRow:"{0}, page {1}",remove:"Remove",needPdf:"Drop a PDF first.",needPage:"Select a page first.",needTitle:"Give the bookmark a title.",noPages:"No pages left.",finalEmpty:"The final PDF is empty: drag pages into it.",needMark:"Add at least one bookmark.",noDl:"Download isn’t available here.",cancelled:"Download cancelled.",saveFail:"Unable to save the file ({0}).",done:"OK: {0} created.",defName:"result",modSuf:"-edited",bmSuf:"-bookmarks",mergeName:"merged"},
+fr:{langLab:"Langue",lead:"Dépose tes PDF scannés, vois leurs pages, puis déplace-les, pivote-les, fusionne-les ou marque-les. Tout se passe dans ton navigateur : tes fichiers ne quittent jamais ton appareil.",meta:"Atelier PDF : outil gratuit et sans compte pour réordonner, pivoter, fusionner, insérer et ajouter des signets à tes PDF, directement dans ton navigateur.",tab1:"Réorganiser et pivoter",tab2:"Fusionner et insérer",tab3:"Signets",warn:"Les aperçus n’ont pas pu s’afficher. Les pages restent utilisables grâce à leur numéro.",note:"Gratuit, sans compte et sans publicité. Le fichier de départ n’est jamais modifié : tu télécharges un nouveau PDF. Les PDF protégés par un mot de passe ne sont pas pris en charge.",ovlabel:"Aperçu des pages",close:"Fermer",bad:"Ce fichier n’est pas un PDF lisible (ou il est protégé par un mot de passe).",back1:"Reculer d’une place",fwd1:"Avancer d’une place",rotL:"Pivoter à gauche",rotR:"Pivoter à droite",addFinal:"Ajouter au PDF final",rmPage:"Retirer cette page",zoom:"Agrandir cette page",pageN:"Page {0}",pN:"p. {0}",emptyPdf:"Dépose un PDF pour voir ses pages.",emptyG2:"Glisse des pages ici (ou touche ＋ sous une page).",unavail:"Aperçu indisponible",pageOf:"Page {0} sur {1}",pageFrom:" (page {0} de {1})",prev:"‹ Précédente",next:"Suivante ›",newPos:"Nouvelle position",moveHere:"Déplacer ici",nPages:"{0} pages",ovTitle:"{0}, {1} pages",current:"PDF en cours",final:"PDF final",view:"Voir",viewAll:"Voir tout",viewWhole:"Voir tout le PDF",viewThis:"Voir tout ce PDF",addAll:"Tout ajouter",rmPdf:"Retirer ce PDF",dropMany:"Dépose des PDF ici",dropOne:"Dépose un PDF ici",dropSub:"ou clique pour le choisir",dropSubMany:"Les PDF chargés s’affichent ci-dessous, dans l’ordre de chargement",nameLab:"Nom du PDF créé",nameph:"resultat",nameHint:"L’extension .pdf est ajoutée automatiquement.",create:"Créer le PDF",hint1:"Touche une page pour l’agrandir. Pour la déplacer, maintiens appuyée la poignée ≡ sous la page, puis glisse-la où tu veux : près du bord d’une page, elle s’insère avant ou après ; au milieu d’une page, elles échangent leurs places (dans l’agrandissement, tu peux aussi saisir sa nouvelle position). Les boutons la reculent ‹, l’avancent ›, la pivotent ↺ ↻ ou la retirent ✕.",reset:"Remettre l’ordre d’origine",hint2:"Glisse des pages vers le PDF final, ou touche ＋ sous une page. « Tout ajouter » place un PDF entier : pour en insérer un dans un autre, ajoute le premier en entier, puis glisse les pages de l’autre à l’endroit voulu.",clear:"Vider",hint3:"Touche une page pour la choisir (🔍 pour l’agrandir), puis donne un titre au signet.",mtph:"Titre, ex. Chapitre 1",mtal:"Titre du signet",addm:"Ajouter à la page choisie",noSel:"Aucune page choisie.",picked:"Page {0} choisie.",bmRow:"{0}, page {1}",remove:"Retirer",needPdf:"Dépose d’abord un PDF.",needPage:"Choisis d’abord une page.",needTitle:"Donne un titre au signet.",noPages:"Il ne reste aucune page.",finalEmpty:"Le PDF final est vide : glisse des pages dedans.",needMark:"Ajoute au moins un signet.",noDl:"Le téléchargement n’est pas disponible ici.",cancelled:"Téléchargement annulé.",saveFail:"Impossible d’enregistrer le fichier ({0}).",done:"OK : {0} créé.",defName:"resultat",modSuf:"-modifie",bmSuf:"-signets",mergeName:"fusion"},
+es:{langLab:"Idioma",lead:"Suelta tus PDF escaneados, mira sus páginas y luego muévelas, gíralas, fusiónalas o márcalas. Todo ocurre en tu navegador: tus archivos nunca salen de tu dispositivo.",meta:"Atelier PDF: herramienta gratuita y sin cuenta para reordenar, girar, fusionar, insertar y añadir marcadores a tus PDF, directamente en tu navegador.",tab1:"Reordenar y girar",tab2:"Fusionar e insertar",tab3:"Marcadores",warn:"No se pudieron mostrar las vistas previas. Las páginas siguen siendo utilizables por su número.",note:"Gratis, sin cuenta y sin publicidad. El archivo original nunca se modifica: descargas un PDF nuevo. Los PDF protegidos con contraseña no son compatibles.",ovlabel:"Vista previa de las páginas",close:"Cerrar",bad:"Este archivo no es un PDF legible (o está protegido con contraseña).",back1:"Retroceder un lugar",fwd1:"Avanzar un lugar",rotL:"Girar a la izquierda",rotR:"Girar a la derecha",addFinal:"Añadir al PDF final",rmPage:"Quitar esta página",zoom:"Ampliar esta página",pageN:"Página {0}",pN:"p. {0}",emptyPdf:"Suelta un PDF para ver sus páginas.",emptyG2:"Arrastra páginas aquí (o toca ＋ bajo una página).",unavail:"Vista previa no disponible",pageOf:"Página {0} de {1}",pageFrom:" (página {0} de {1})",prev:"‹ Anterior",next:"Siguiente ›",newPos:"Nueva posición",moveHere:"Mover aquí",nPages:"{0} páginas",ovTitle:"{0}, {1} páginas",current:"PDF actual",final:"PDF final",view:"Ver",viewAll:"Ver todo",viewWhole:"Ver todo el PDF",viewThis:"Ver todo este PDF",addAll:"Añadir todo",rmPdf:"Quitar este PDF",dropMany:"Suelta PDF aquí",dropOne:"Suelta un PDF aquí",dropSub:"o haz clic para elegirlo",dropSubMany:"Los PDF cargados aparecen abajo, en orden de carga",nameLab:"Nombre del PDF creado",nameph:"resultado",nameHint:"La extensión .pdf se añade automáticamente.",create:"Crear el PDF",hint1:"Toca una página para ampliarla. Para moverla, mantén pulsado el asa ≡ bajo la página y arrástrala adonde quieras: cerca del borde de una página se inserta antes o después; en el centro de una página, intercambian sus lugares (en la vista ampliada también puedes escribir su nueva posición). Los botones la retroceden ‹, la avanzan ›, la giran ↺ ↻ o la quitan ✕.",reset:"Restablecer el orden original",hint2:"Arrastra páginas al PDF final o toca ＋ bajo una página. «Añadir todo» coloca un PDF entero: para insertar uno en otro, añade el primero completo y luego arrastra las páginas del otro al lugar deseado.",clear:"Vaciar",hint3:"Toca una página para elegirla (🔍 para ampliarla) y luego pon un título al marcador.",mtph:"Título, p. ej. Capítulo 1",mtal:"Título del marcador",addm:"Añadir a la página elegida",noSel:"Ninguna página elegida.",picked:"Página {0} elegida.",bmRow:"{0}, página {1}",remove:"Quitar",needPdf:"Suelta primero un PDF.",needPage:"Elige primero una página.",needTitle:"Pon un título al marcador.",noPages:"No queda ninguna página.",finalEmpty:"El PDF final está vacío: arrastra páginas dentro.",needMark:"Añade al menos un marcador.",noDl:"La descarga no está disponible aquí.",cancelled:"Descarga cancelada.",saveFail:"No se puede guardar el archivo ({0}).",done:"OK: {0} creado.",defName:"resultado",modSuf:"-modificado",bmSuf:"-marcadores",mergeName:"fusion"},
+de:{langLab:"Sprache",lead:"Zieh deine gescannten PDFs hierher, sieh dir die Seiten an und verschiebe, drehe, verbinde oder markiere sie. Alles läuft im Browser: Deine Dateien verlassen nie dein Gerät.",meta:"Atelier PDF: kostenloses Tool ohne Konto zum Umsortieren, Drehen, Verbinden, Einfügen und Beschriften deiner PDFs direkt im Browser.",tab1:"Ordnen und drehen",tab2:"Verbinden und einfügen",tab3:"Lesezeichen",warn:"Die Vorschauen konnten nicht angezeigt werden. Die Seiten bleiben über ihre Nummer nutzbar.",note:"Kostenlos, ohne Konto und ohne Werbung. Die Originaldatei wird nie verändert: Du lädst ein neues PDF herunter. Passwortgeschützte PDFs werden nicht unterstützt.",ovlabel:"Seitenvorschau",close:"Schließen",bad:"Diese Datei ist kein lesbares PDF (oder sie ist passwortgeschützt).",back1:"Eine Stelle zurück",fwd1:"Eine Stelle vor",rotL:"Nach links drehen",rotR:"Nach rechts drehen",addFinal:"Zum fertigen PDF hinzufügen",rmPage:"Diese Seite entfernen",zoom:"Diese Seite vergrößern",pageN:"Seite {0}",pN:"S. {0}",emptyPdf:"Zieh ein PDF hierher, um die Seiten zu sehen.",emptyG2:"Zieh Seiten hierher (oder tippe unter einer Seite auf ＋).",unavail:"Vorschau nicht verfügbar",pageOf:"Seite {0} von {1}",pageFrom:" (Seite {0} von {1})",prev:"‹ Zurück",next:"Weiter ›",newPos:"Neue Position",moveHere:"Hierher verschieben",nPages:"{0} Seiten",ovTitle:"{0}, {1} Seiten",current:"Aktuelles PDF",final:"Fertiges PDF",view:"Ansehen",viewAll:"Alle ansehen",viewWhole:"Ganzes PDF ansehen",viewThis:"Dieses ganze PDF ansehen",addAll:"Alle hinzufügen",rmPdf:"Dieses PDF entfernen",dropMany:"PDFs hier ablegen",dropOne:"PDF hier ablegen",dropSub:"oder klicken zum Auswählen",dropSubMany:"Geladene PDFs erscheinen unten in der Ladereihenfolge",nameLab:"Name des neuen PDFs",nameph:"ergebnis",nameHint:"Die Endung .pdf wird automatisch hinzugefügt.",create:"PDF erstellen",hint1:"Tippe auf eine Seite, um sie zu vergrößern. Zum Verschieben halte den Griff ≡ unter der Seite gedrückt und zieh sie an die gewünschte Stelle: Am Rand einer Seite wird sie davor oder danach eingefügt; in der Mitte einer Seite tauschen beide die Plätze (in der Vergrößerung kannst du auch die neue Position eingeben). Mit den Tasten schiebst du sie zurück ‹, vor ›, drehst sie ↺ ↻ oder entfernst sie ✕.",reset:"Ursprüngliche Reihenfolge wiederherstellen",hint2:"Zieh Seiten ins fertige PDF oder tippe unter einer Seite auf ＋. „Alle hinzufügen“ fügt ein ganzes PDF ein: Um eines in ein anderes einzufügen, füge zuerst das erste komplett hinzu und zieh dann Seiten des anderen an die gewünschte Stelle.",clear:"Leeren",hint3:"Tippe auf eine Seite, um sie auszuwählen (🔍 zum Vergrößern), und gib dann dem Lesezeichen einen Titel.",mtph:"Titel, z. B. Kapitel 1",mtal:"Titel des Lesezeichens",addm:"Zur gewählten Seite hinzufügen",noSel:"Keine Seite ausgewählt.",picked:"Seite {0} ausgewählt.",bmRow:"{0}, Seite {1}",remove:"Entfernen",needPdf:"Zieh zuerst ein PDF hierher.",needPage:"Wähle zuerst eine Seite.",needTitle:"Gib dem Lesezeichen einen Titel.",noPages:"Es sind keine Seiten mehr übrig.",finalEmpty:"Das fertige PDF ist leer: Zieh Seiten hinein.",needMark:"Füge mindestens ein Lesezeichen hinzu.",noDl:"Der Download ist hier nicht verfügbar.",cancelled:"Download abgebrochen.",saveFail:"Datei kann nicht gespeichert werden ({0}).",done:"OK: {0} erstellt.",defName:"ergebnis",modSuf:"-bearbeitet",bmSuf:"-lesezeichen",mergeName:"verbunden"}
+
+,it:{langLab:"Lingua",lead:"Trascina qui i tuoi PDF scansionati, guarda le pagine, poi spostale, ruotale, uniscile o contrassegnale. Tutto avviene nel tuo browser: i tuoi file non lasciano mai il tuo dispositivo.",tab1:"Riordina e ruota",tab2:"Unisci e inserisci",tab3:"Segnalibri",warn:"Non è stato possibile mostrare le anteprime. Le pagine restano utilizzabili grazie al loro numero.",note:"Gratuito, senza account e senza pubblicità. Il file di partenza non viene mai modificato: scarichi un nuovo PDF. I PDF protetti da password non sono supportati.",ovlabel:"Anteprima delle pagine",close:"Chiudi",bad:"Questo file non è un PDF leggibile (o è protetto da password).",back1:"Indietro di una posizione",fwd1:"Avanti di una posizione",rotL:"Ruota a sinistra",rotR:"Ruota a destra",addFinal:"Aggiungi al PDF finale",rmPage:"Rimuovi questa pagina",zoom:"Ingrandisci questa pagina",pageN:"Pagina {0}",pN:"p. {0}",emptyPdf:"Trascina un PDF per vederne le pagine.",emptyG2:"Trascina qui le pagine (o tocca ＋ sotto una pagina).",unavail:"Anteprima non disponibile",pageOf:"Pagina {0} di {1}",pageFrom:" (pagina {0} di {1})",prev:"‹ Precedente",next:"Successiva ›",newPos:"Nuova posizione",moveHere:"Sposta qui",nPages:"{0} pagine",ovTitle:"{0}, {1} pagine",current:"PDF corrente",final:"PDF finale",view:"Vedi",viewAll:"Vedi tutto",viewWhole:"Vedi tutto il PDF",viewThis:"Vedi tutto questo PDF",addAll:"Aggiungi tutto",rmPdf:"Rimuovi questo PDF",dropMany:"Trascina qui i PDF",dropOne:"Trascina qui un PDF",dropSub:"o clicca per sceglierlo",dropSubMany:"I PDF caricati compaiono qui sotto, in ordine di caricamento",nameLab:"Nome del PDF creato",nameph:"risultato",nameHint:"L’estensione .pdf viene aggiunta automaticamente.",create:"Crea il PDF",hint1:"Tocca una pagina per ingrandirla. Per spostarla, tieni premuta la maniglia ≡ sotto la pagina e trascinala dove vuoi: vicino al bordo di una pagina viene inserita prima o dopo; al centro di una pagina, le due si scambiano di posto (nell’ingrandimento puoi anche digitare la nuova posizione). I pulsanti la spostano indietro ‹, avanti ›, la ruotano ↺ ↻ o la rimuovono ✕.",reset:"Ripristina l’ordine originale",hint2:"Trascina le pagine nel PDF finale o tocca ＋ sotto una pagina. «Aggiungi tutto» inserisce un PDF intero: per inserirne uno in un altro, aggiungi prima il primo per intero, poi trascina le pagine dell’altro dove vuoi.",clear:"Svuota",hint3:"Tocca una pagina per sceglierla (🔍 per ingrandirla), poi dai un titolo al segnalibro.",mtph:"Titolo, es. Capitolo 1",mtal:"Titolo del segnalibro",addm:"Aggiungi alla pagina scelta",noSel:"Nessuna pagina scelta.",picked:"Pagina {0} scelta.",bmRow:"{0}, pagina {1}",remove:"Rimuovi",needPdf:"Trascina prima un PDF.",needPage:"Scegli prima una pagina.",needTitle:"Dai un titolo al segnalibro.",noPages:"Non è rimasta nessuna pagina.",finalEmpty:"Il PDF finale è vuoto: trascinaci dentro delle pagine.",needMark:"Aggiungi almeno un segnalibro.",noDl:"Il download non è disponibile qui.",cancelled:"Download annullato.",saveFail:"Impossibile salvare il file ({0}).",done:"OK: {0} creato.",defName:"risultato",modSuf:"-modificato",bmSuf:"-segnalibri",mergeName:"unito"}
+,pt:{langLab:"Idioma",lead:"Solte aqui seus PDFs escaneados, veja as páginas e depois mova, gire, una ou marque. Tudo acontece no seu navegador: seus arquivos nunca saem do seu dispositivo.",tab1:"Reordenar e girar",tab2:"Unir e inserir",tab3:"Marcadores",warn:"Não foi possível exibir as miniaturas. As páginas continuam utilizáveis pelo número.",note:"Grátis, sem conta e sem anúncios. O arquivo original nunca é modificado: você baixa um novo PDF. PDFs protegidos por senha não são compatíveis.",ovlabel:"Pré-visualização das páginas",close:"Fechar",bad:"Este arquivo não é um PDF legível (ou está protegido por senha).",back1:"Recuar uma posição",fwd1:"Avançar uma posição",rotL:"Girar para a esquerda",rotR:"Girar para a direita",addFinal:"Adicionar ao PDF final",rmPage:"Remover esta página",zoom:"Ampliar esta página",pageN:"Página {0}",pN:"p. {0}",emptyPdf:"Solte um PDF para ver as páginas.",emptyG2:"Arraste páginas para cá (ou toque em ＋ sob uma página).",unavail:"Pré-visualização indisponível",pageOf:"Página {0} de {1}",pageFrom:" (página {0} de {1})",prev:"‹ Anterior",next:"Próxima ›",newPos:"Nova posição",moveHere:"Mover para cá",nPages:"{0} páginas",ovTitle:"{0}, {1} páginas",current:"PDF atual",final:"PDF final",view:"Ver",viewAll:"Ver tudo",viewWhole:"Ver o PDF inteiro",viewThis:"Ver este PDF inteiro",addAll:"Adicionar tudo",rmPdf:"Remover este PDF",dropMany:"Solte PDFs aqui",dropOne:"Solte um PDF aqui",dropSub:"ou clique para escolher",dropSubMany:"Os PDFs carregados aparecem abaixo, na ordem de carregamento",nameLab:"Nome do PDF criado",nameph:"resultado",nameHint:"A extensão .pdf é adicionada automaticamente.",create:"Criar o PDF",hint1:"Toque em uma página para ampliá-la. Para movê-la, mantenha pressionada a alça ≡ sob a página e arraste-a para onde quiser: perto da borda de uma página, ela é inserida antes ou depois; no meio de uma página, as duas trocam de lugar (na visualização ampliada, você também pode digitar a nova posição). Os botões a recuam ‹, avançam ›, giram ↺ ↻ ou removem ✕.",reset:"Restaurar a ordem original",hint2:"Arraste páginas para o PDF final ou toque em ＋ sob uma página. “Adicionar tudo” coloca um PDF inteiro: para inserir um em outro, adicione o primeiro por inteiro e depois arraste as páginas do outro para o lugar desejado.",clear:"Limpar",hint3:"Toque em uma página para escolhê-la (🔍 para ampliar) e dê um título ao marcador.",mtph:"Título, ex.: Capítulo 1",mtal:"Título do marcador",addm:"Adicionar à página escolhida",noSel:"Nenhuma página escolhida.",picked:"Página {0} escolhida.",bmRow:"{0}, página {1}",remove:"Remover",needPdf:"Solte primeiro um PDF.",needPage:"Escolha primeiro uma página.",needTitle:"Dê um título ao marcador.",noPages:"Não restou nenhuma página.",finalEmpty:"O PDF final está vazio: arraste páginas para dentro.",needMark:"Adicione pelo menos um marcador.",noDl:"O download não está disponível aqui.",cancelled:"Download cancelado.",saveFail:"Não foi possível salvar o arquivo ({0}).",done:"OK: {0} criado.",defName:"resultado",modSuf:"-editado",bmSuf:"-marcadores",mergeName:"unido"}
+,ru:{langLab:"Язык",lead:"Перетащи сюда отсканированные PDF, посмотри страницы, затем перемещай, поворачивай, объединяй или помечай их. Всё происходит в твоём браузере: файлы никогда не покидают твоё устройство.",tab1:"Порядок и поворот",tab2:"Объединение и вставка",tab3:"Закладки",warn:"Не удалось показать миниатюры. Страницы по-прежнему можно использовать по их номерам.",note:"Бесплатно, без аккаунта и без рекламы. Исходный файл никогда не изменяется: ты скачиваешь новый PDF. PDF, защищённые паролем, не поддерживаются.",ovlabel:"Просмотр страниц",close:"Закрыть",bad:"Этот файл не является читаемым PDF (или защищён паролем).",back1:"Сдвинуть на одно место назад",fwd1:"Сдвинуть на одно место вперёд",rotL:"Повернуть влево",rotR:"Повернуть вправо",addFinal:"Добавить в итоговый PDF",rmPage:"Удалить эту страницу",zoom:"Увеличить эту страницу",pageN:"Страница {0}",pN:"стр. {0}",emptyPdf:"Перетащи PDF, чтобы увидеть его страницы.",emptyG2:"Перетащи страницы сюда (или нажми ＋ под страницей).",unavail:"Просмотр недоступен",pageOf:"Страница {0} из {1}",pageFrom:" (стр. {0} из {1})",prev:"‹ Назад",next:"Вперёд ›",newPos:"Новая позиция",moveHere:"Переместить сюда",nPages:"{0} стр.",ovTitle:"{0}, {1} стр.",current:"Текущий PDF",final:"Итоговый PDF",view:"Смотреть",viewAll:"Смотреть всё",viewWhole:"Смотреть весь PDF",viewThis:"Смотреть весь этот PDF",addAll:"Добавить всё",rmPdf:"Убрать этот PDF",dropMany:"Перетащи PDF сюда",dropOne:"Перетащи PDF сюда",dropSub:"или нажми, чтобы выбрать",dropSubMany:"Загруженные PDF появятся ниже в порядке загрузки",nameLab:"Имя нового PDF",nameph:"result",nameHint:"Расширение .pdf добавляется автоматически.",create:"Создать PDF",hint1:"Нажми на страницу, чтобы увеличить её. Чтобы переместить, зажми значок ≡ под страницей и перетащи её куда нужно: у края страницы она вставится до или после; в середине страницы они поменяются местами (в увеличенном виде можно также ввести новую позицию). Кнопки сдвигают её назад ‹, вперёд ›, поворачивают ↺ ↻ или удаляют ✕.",reset:"Вернуть исходный порядок",hint2:"Перетащи страницы в итоговый PDF или нажми ＋ под страницей. «Добавить всё» вставляет PDF целиком: чтобы вставить один в другой, сначала добавь первый целиком, затем перетащи страницы другого в нужное место.",clear:"Очистить",hint3:"Нажми на страницу, чтобы выбрать её (🔍 — увеличить), затем задай название закладке.",mtph:"Название, напр. Глава 1",mtal:"Название закладки",addm:"Добавить к выбранной странице",noSel:"Страница не выбрана.",picked:"Выбрана страница {0}.",bmRow:"{0}, стр. {1}",remove:"Убрать",needPdf:"Сначала перетащи PDF.",needPage:"Сначала выбери страницу.",needTitle:"Задай название закладке.",noPages:"Не осталось ни одной страницы.",finalEmpty:"Итоговый PDF пуст: перетащи в него страницы.",needMark:"Добавь хотя бы одну закладку.",noDl:"Скачивание здесь недоступно.",cancelled:"Скачивание отменено.",saveFail:"Не удалось сохранить файл ({0}).",done:"OK: {0} создан.",defName:"result",modSuf:"-edited",bmSuf:"-bookmarks",mergeName:"merged"}
+,zh:{langLab:"语言",lead:"拖入扫描的 PDF，查看页面，然后移动、旋转、合并或添加书签。一切都在你的浏览器中完成：文件不会离开你的设备。",tab1:"重新排序与旋转",tab2:"合并与插入",tab3:"书签",warn:"无法显示预览。你仍然可以通过页码使用这些页面。",note:"免费，无需账号，无广告。原始文件不会被修改：你下载的是新的 PDF。不支持受密码保护的 PDF。",ovlabel:"页面预览",close:"关闭",bad:"此文件不是可读取的 PDF（或受密码保护）。",back1:"前移一位",fwd1:"后移一位",rotL:"向左旋转",rotR:"向右旋转",addFinal:"添加到最终 PDF",rmPage:"移除此页",zoom:"放大此页",pageN:"第 {0} 页",pN:"第 {0} 页",emptyPdf:"拖入 PDF 以查看其页面。",emptyG2:"将页面拖到此处（或点击页面下方的 ＋）。",unavail:"预览不可用",pageOf:"第 {0} 页，共 {1} 页",pageFrom:"（来自 {1} 的第 {0} 页）",prev:"‹ 上一页",next:"下一页 ›",newPos:"新位置",moveHere:"移到此处",nPages:"{0} 页",ovTitle:"{0}，{1} 页",current:"当前 PDF",final:"最终 PDF",view:"查看",viewAll:"查看全部",viewWhole:"查看整个 PDF",viewThis:"查看此整个 PDF",addAll:"全部添加",rmPdf:"移除此 PDF",dropMany:"将 PDF 拖到此处",dropOne:"将 PDF 拖到此处",dropSub:"或点击选择",dropSubMany:"已加载的 PDF 按加载顺序显示在下方",nameLab:"新 PDF 的名称",nameph:"result",nameHint:"会自动添加 .pdf 扩展名。",create:"创建 PDF",hint1:"点击页面可放大。要移动页面，请按住页面下方的 ≡ 手柄，然后拖到想要的位置：靠近另一页边缘时会插入到其前面或后面；在另一页中间时，两页会互换位置（在放大视图中也可以输入新位置）。按钮可将其前移 ‹、后移 ›、旋转 ↺ ↻ 或移除 ✕。",reset:"恢复原始顺序",hint2:"将页面拖到最终 PDF，或点击页面下方的 ＋。“全部添加”会放入整个 PDF：要把一个 PDF 插入另一个，先完整添加第一个，再把另一个的页面拖到合适位置。",clear:"清空",hint3:"点击页面选择它（🔍 可放大），然后为书签起个标题。",mtph:"标题，例如 第 1 章",mtal:"书签标题",addm:"添加到所选页面",noSel:"未选择页面。",picked:"已选择第 {0} 页。",bmRow:"{0}，第 {1} 页",remove:"移除",needPdf:"请先拖入一个 PDF。",needPage:"请先选择一个页面。",needTitle:"请为书签起个标题。",noPages:"没有剩余页面。",finalEmpty:"最终 PDF 为空：请把页面拖进去。",needMark:"请至少添加一个书签。",noDl:"此处无法下载。",cancelled:"下载已取消。",saveFail:"无法保存文件（{0}）。",done:"OK：已创建 {0}。",defName:"result",modSuf:"-edited",bmSuf:"-bookmarks",mergeName:"merged"}
+,ja:{langLab:"言語",lead:"スキャンしたPDFをドロップしてページを確認し、移動・回転・結合・しおり付けができます。すべてブラウザ内で完結し、ファイルがお使いの端末の外に出ることはありません。",tab1:"並べ替えと回転",tab2:"結合と挿入",tab3:"しおり",warn:"プレビューを表示できませんでした。ページは番号で引き続き操作できます。",note:"無料・アカウント不要・広告なし。元のファイルは変更されず、新しいPDFをダウンロードします。パスワード保護されたPDFには対応していません。",ovlabel:"ページのプレビュー",close:"閉じる",bad:"このファイルは読み取れるPDFではありません（またはパスワードで保護されています）。",back1:"1つ前へ",fwd1:"1つ後ろへ",rotL:"左に回転",rotR:"右に回転",addFinal:"最終PDFに追加",rmPage:"このページを削除",zoom:"このページを拡大",pageN:"{0}ページ",pN:"p.{0}",emptyPdf:"PDFをドロップするとページが表示されます。",emptyG2:"ここにページをドラッグ（またはページ下の＋をタップ）。",unavail:"プレビューを表示できません",pageOf:"{1}ページ中 {0}ページ目",pageFrom:"（{1}の{0}ページ目）",prev:"‹ 前へ",next:"次へ ›",newPos:"新しい位置",moveHere:"ここへ移動",nPages:"{0}ページ",ovTitle:"{0}、{1}ページ",current:"現在のPDF",final:"最終PDF",view:"表示",viewAll:"すべて表示",viewWhole:"PDF全体を表示",viewThis:"このPDF全体を表示",addAll:"すべて追加",rmPdf:"このPDFを削除",dropMany:"ここにPDFをドロップ",dropOne:"ここにPDFをドロップ",dropSub:"またはクリックして選択",dropSubMany:"読み込んだPDFは読み込み順に下に表示されます",nameLab:"作成するPDFの名前",nameph:"result",nameHint:"拡張子 .pdf は自動で追加されます。",create:"PDFを作成",hint1:"ページをタップすると拡大できます。移動するには、ページ下の ≡ ハンドルを長押しして好きな場所へドラッグします。他のページの端の近くなら前後に挿入され、真ん中なら2ページが入れ替わります（拡大表示では新しい位置を入力することもできます）。ボタンで前へ ‹、後ろへ ›、回転 ↺ ↻、削除 ✕ ができます。",reset:"元の順序に戻す",hint2:"ページを最終PDFにドラッグするか、ページ下の＋をタップします。「すべて追加」はPDF全体を追加します。あるPDFを別のPDFに挿入するには、まず1つ目を全体追加し、もう一方のページを目的の位置にドラッグしてください。",clear:"クリア",hint3:"ページをタップして選択し（🔍で拡大）、しおりのタイトルを入力します。",mtph:"タイトル（例：第1章）",mtal:"しおりのタイトル",addm:"選択したページに追加",noSel:"ページが選択されていません。",picked:"{0}ページ目を選択しました。",bmRow:"{0}、{1}ページ目",remove:"削除",needPdf:"先にPDFをドロップしてください。",needPage:"先にページを選択してください。",needTitle:"しおりのタイトルを入力してください。",noPages:"ページが残っていません。",finalEmpty:"最終PDFが空です。ページをドラッグしてください。",needMark:"しおりを少なくとも1つ追加してください。",noDl:"ここではダウンロードできません。",cancelled:"ダウンロードをキャンセルしました。",saveFail:"ファイルを保存できません（{0}）。",done:"OK：{0} を作成しました。",defName:"result",modSuf:"-edited",bmSuf:"-bookmarks",mergeName:"merged"}
+,ar:{langLab:"اللغة",lead:"أسقِط ملفات PDF الممسوحة ضوئيًا، وشاهد صفحاتها، ثم انقلها أو دوّرها أو ادمجها أو أضف إليها إشارات مرجعية. كل شيء يتم داخل متصفحك: ملفاتك لا تغادر جهازك أبدًا.",tab1:"إعادة الترتيب والتدوير",tab2:"الدمج والإدراج",tab3:"الإشارات المرجعية",warn:"تعذّر عرض المعاينات. تبقى الصفحات قابلة للاستخدام عبر أرقامها.",note:"مجاني، بلا حساب وبلا إعلانات. لا يتم تعديل الملف الأصلي أبدًا: تقوم بتنزيل ملف PDF جديد. ملفات PDF المحمية بكلمة مرور غير مدعومة.",ovlabel:"معاينة الصفحات",close:"إغلاق",bad:"هذا الملف ليس PDF قابلًا للقراءة (أو أنه محمي بكلمة مرور).",back1:"تقديم مكان واحد للخلف",fwd1:"تقديم مكان واحد للأمام",rotL:"تدوير لليسار",rotR:"تدوير لليمين",addFinal:"إضافة إلى PDF النهائي",rmPage:"إزالة هذه الصفحة",zoom:"تكبير هذه الصفحة",pageN:"صفحة {0}",pN:"ص {0}",emptyPdf:"أسقِط ملف PDF لرؤية صفحاته.",emptyG2:"اسحب الصفحات إلى هنا (أو اضغط ＋ أسفل صفحة).",unavail:"المعاينة غير متاحة",pageOf:"الصفحة {0} من {1}",pageFrom:" (الصفحة {0} من {1})",prev:"السابقة",next:"التالية",newPos:"موضع جديد",moveHere:"انقل إلى هنا",nPages:"الصفحات: {0}",ovTitle:"{0}، الصفحات: {1}",current:"PDF الحالي",final:"PDF النهائي",view:"عرض",viewAll:"عرض الكل",viewWhole:"عرض كامل PDF",viewThis:"عرض كامل هذا PDF",addAll:"إضافة الكل",rmPdf:"إزالة هذا PDF",dropMany:"أسقِط ملفات PDF هنا",dropOne:"أسقِط ملف PDF هنا",dropSub:"أو انقر للاختيار",dropSubMany:"تظهر الملفات المحمّلة أدناه بترتيب التحميل",nameLab:"اسم ملف PDF الجديد",nameph:"result",nameHint:"تتم إضافة الامتداد pdf. تلقائيًا.",create:"إنشاء PDF",hint1:"اضغط على صفحة لتكبيرها. لنقلها، اضغط مطولًا على المقبض ≡ أسفل الصفحة ثم اسحبها إلى المكان المطلوب: قرب حافة صفحة أخرى تُدرج قبلها أو بعدها؛ وفي منتصف صفحة أخرى تتبادل الصفحتان مكانيهما (وفي العرض المكبّر يمكنك أيضًا كتابة موضعها الجديد). تقوم الأزرار بتقديمها أو تأخيرها أو تدويرها ↺ ↻ أو إزالتها ✕.",reset:"استعادة الترتيب الأصلي",hint2:"اسحب الصفحات إلى PDF النهائي أو اضغط ＋ أسفل صفحة. «إضافة الكل» تضع ملف PDF كاملًا: لإدراج ملف في آخر، أضف الأول كاملًا ثم اسحب صفحات الآخر إلى المكان المطلوب.",clear:"مسح",hint3:"اضغط على صفحة لاختيارها (🔍 للتكبير)، ثم أعطِ الإشارة المرجعية عنوانًا.",mtph:"العنوان، مثل: الفصل 1",mtal:"عنوان الإشارة المرجعية",addm:"إضافة إلى الصفحة المختارة",noSel:"لم يتم اختيار أي صفحة.",picked:"تم اختيار الصفحة {0}.",bmRow:"{0}، الصفحة {1}",remove:"إزالة",needPdf:"أسقِط ملف PDF أولًا.",needPage:"اختر صفحة أولًا.",needTitle:"أعطِ الإشارة المرجعية عنوانًا.",noPages:"لم تبقَ أي صفحة.",finalEmpty:"PDF النهائي فارغ: اسحب إليه بعض الصفحات.",needMark:"أضف إشارة مرجعية واحدة على الأقل.",noDl:"التنزيل غير متاح هنا.",cancelled:"تم إلغاء التنزيل.",saveFail:"تعذّر حفظ الملف ({0}).",done:"تم إنشاء {0}.",defName:"result",modSuf:"-edited",bmSuf:"-bookmarks",mergeName:"merged"}
+};
+const NAMES={en:"English",fr:"Français",es:"Español",de:"Deutsch",it:"Italiano",pt:"Português",ru:"Русский",zh:"中文",ja:"日本語",ar:"العربية"};
+const FL={
+en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>',
+fr:'<svg viewBox="0 0 60 40"><rect width="20" height="40" fill="#0055A4"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#EF4135"/></svg>',
+es:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/></svg>',
+de:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#000"/><rect y="13.4" width="60" height="26.6" fill="#D00"/><rect y="26.8" width="60" height="13.2" fill="#FFCE00"/></svg>',
+it:'<svg viewBox="0 0 60 40"><rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/></svg>',
+pt:'<svg viewBox="0 0 60 40"><rect width="24" height="40" fill="#006600"/><rect x="24" width="36" height="40" fill="#F00"/><circle cx="24" cy="20" r="7" fill="#FC0"/></svg>',
+ru:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><rect y="13.4" width="60" height="26.6" fill="#0039A6"/><rect y="26.8" width="60" height="13.2" fill="#D52B1E"/></svg>',
+zh:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#DE2910"/><path d="M10 4L11.4 8.1L15.7 8.2L12.3 10.7L13.5 14.9L10 12.4L6.5 14.9L7.7 10.7L4.3 8.2L8.6 8.1Z" fill="#FFDE00"/></svg>',
+ja:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="12" fill="#BC002D"/></svg>',
+ar:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#006C35"/><rect x="14" y="13" width="32" height="3.5" rx="1.7" fill="#fff"/><rect x="16" y="27" width="28" height="2.5" fill="#fff"/></svg>'
+};
+let lang="en";
+let saved=null;try{saved=localStorage.getItem("atelier-lang")}catch(e){}
+if(saved&&L[saved])lang=saved;else{for(const c of(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""])){const b=String(c).toLowerCase().split("-")[0];if(L[b]){lang=b;break}}}
+const tx=(k,...a)=>(L[lang][k]||L.en[k]||k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const color=id=>PAL[(+id.slice(1)-1)%PAL.length];
 const pages=s=>Array.from({length:s.n},(_,i)=>({src:s.id,i,rot:0}));
-const addPdf=n=>{n=n.trim()||"resultat";return /\.pdf$/i.test(n)?n:n+".pdf"};
+const addPdf=n=>{n=n.trim()||tx("defName");return /\.pdf$/i.test(n)?n:n+".pdf"};
 const base=s=>s.name.replace(/\.pdf$/i,"");
 const say=(sec,t,err)=>{const e=$(".msg",sec);e.textContent=t;e.className="msg"+(err?" err":"");e.style.display="block"};
 const warn=()=>{$("#warn").style.display="block"};
@@ -137,21 +174,21 @@ const btn=(txt,fn,aria,cls)=>{const b=document.createElement("button");b.type="b
 const ov=$("#ov"),ovb=$("#ovb"),ovf=$("#ovf"),ovt=$("#ovt");let vw=null;
 const big=(id,i)=>{const k=id+":"+i;if(!bc.has(k))bc.set(k,new Promise(res=>{bchain=bchain.then(async()=>{try{const s=srcs[id];if(!s||!s.pj)return res(null);const pg=await s.pj.getPage(i+1),w0=pg.getViewport({scale:1}).width,v=pg.getViewport({scale:Math.min(1000,Math.max(720,innerWidth*(devicePixelRatio||1)))/w0});const c=document.createElement("canvas");c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;res(c.toDataURL("image/jpeg",.85))}catch(e){res(null)}})}));return bc.get(k)};
 const closeV=()=>{ov.hidden=true;ovb.replaceChildren();ovf.replaceChildren();vw=null;document.body.style.overflow=""};
-const showImg=(it,im)=>{im.alt="Page "+(it.i+1);big(it.src,it.i).then(u=>{if(u)im.src=u;else im.replaceWith("Aperçu indisponible")});im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.7)":""):""};
+const showImg=(it,im)=>{im.alt=tx("pageN",it.i+1);big(it.src,it.i).then(u=>{if(u)im.src=u;else im.replaceWith(tx("unavail"))});im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.7)":""):""};
 function openOne(g,pos){
   vw={g,pos};ov.hidden=false;document.body.style.overflow="hidden";ovb.className="ovb one";ovb.replaceChildren();ovf.replaceChildren();
   const it=g.items[pos],im=new Image();showImg(it,im);ovb.append(im);
-  ovt.textContent="Page "+(pos+1)+" sur "+g.items.length+(g.opt.origin?" (page "+(it.i+1)+" de "+srcs[it.src].name+")":"");
+  ovt.textContent=tx("pageOf",pos+1,g.items.length)+(g.opt.origin?tx("pageFrom",it.i+1,srcs[it.src].name):"");
   const nav=d=>{const j=pos+d;if(j>=0&&j<g.items.length)openOne(g,j)};
-  ovf.append(btn("‹ Précédente",()=>nav(-1)),btn("Suivante ›",()=>nav(1)));
-  if(g.opt.drop){const inp=document.createElement("input");inp.type="number";inp.min=1;inp.max=g.items.length;inp.value=pos+1;inp.setAttribute("aria-label","Nouvelle position");
-    ovf.append(inp,btn("Déplacer ici",()=>{const j=Math.min(g.items.length,Math.max(1,+inp.value||1))-1;g.items.splice(pos,1);g.items.splice(j,0,it);g.render();openOne(g,j)}))}
-  if(g.opt.add)ovf.append(btn("＋ Ajouter au PDF final",()=>g.opt.add(it)));
+  ovf.append(btn(tx("prev"),()=>nav(-1)),btn(tx("next"),()=>nav(1)));
+  if(g.opt.drop){const inp=document.createElement("input");inp.type="number";inp.min=1;inp.max=g.items.length;inp.value=pos+1;inp.setAttribute("aria-label",tx("newPos"));
+    ovf.append(inp,btn(tx("moveHere"),()=>{const j=Math.min(g.items.length,Math.max(1,+inp.value||1))-1;g.items.splice(pos,1);g.items.splice(j,0,it);g.render();openOne(g,j)}))}
+  if(g.opt.add)ovf.append(btn("＋ "+tx("addFinal"),()=>g.opt.add(it)));
 }
 function openAll(items,title){
-  if(!items.length)return;vw={all:1};ov.hidden=false;document.body.style.overflow="hidden";ovb.className="ovb all";ovb.replaceChildren();ovf.replaceChildren();ovt.textContent=title+", "+items.length+" pages";
+  if(!items.length)return;vw={all:1};ov.hidden=false;document.body.style.overflow="hidden";ovb.className="ovb all";ovb.replaceChildren();ovf.replaceChildren();ovt.textContent=tx("ovTitle",title,items.length);
   const io="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);showImg(e.target._it,e.target)}}),{root:ovb,rootMargin:"800px"}):null;
-  items.forEach((it,k)=>{const f=document.createElement("figure"),im=new Image(),c=document.createElement("figcaption");c.textContent="Page "+(k+1);im.alt="Page "+(k+1);im.style.minHeight="200px";f.append(im,c);ovb.append(f);im._it=it;io?io.observe(im):showImg(it,im)});
+  items.forEach((it,k)=>{const f=document.createElement("figure"),im=new Image(),c=document.createElement("figcaption");c.textContent=tx("pageN",k+1);im.alt=tx("pageN",k+1);im.style.minHeight="200px";f.append(im,c);ovb.append(f);im._it=it;io?io.observe(im):showImg(it,im)});
 }
 $("#ovx").onclick=closeV;
 document.addEventListener("keydown",e=>{if(ov.hidden)return;if(e.key==="Escape")closeV();else if(vw&&vw.g&&e.target.tagName!=="INPUT"){const j=vw.pos+(e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0);if(j!==vw.pos&&j>=0&&j<vw.g.items.length)openOne(vw.g,j)}});
@@ -159,19 +196,19 @@ document.addEventListener("keydown",e=>{if(ov.hidden)return;if(e.key==="Escape")
 function mkTile(it,pos,g){
   const o=g.opt,t=document.createElement("div");t.className="tile";t.dataset.i=pos;t.oncontextmenu=e=>e.preventDefault();
   if(o.color)t.style.borderTop="4px solid "+color(it.src);
-  const th=document.createElement("div"),im=new Image();th.className="thumb";im.alt="Page "+(it.i+1);im.draggable=false;th.append(im);
+  const th=document.createElement("div"),im=new Image();th.className="thumb";im.alt=tx("pageN",it.i+1);im.draggable=false;th.append(im);
   const turn=()=>{im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.72)":""):""};turn();
-  thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend("p. "+(it.i+1));warn()}});
+  thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend(tx("pN",it.i+1));warn()}});
   if(o.tag){const s=o.tag(it);if(s){const tg=document.createElement("span");tg.className="tag";tg.textContent="🔖 "+s;th.append(tg)}}
   const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(pos+1);
-  if(o.origin){const s=document.createElement("small");s.textContent=" (p. "+(it.i+1)+")";n.append(s)}
+  if(o.origin){const s=document.createElement("small");s.textContent=" ("+tx("pN",it.i+1)+")";n.append(s)}
   const bar=document.createElement("div");bar.className="bar";
   const go=d=>{const j=pos+d;[g.items[pos],g.items[j]]=[g.items[j],g.items[pos]];g.render()};
-  if(o.move){if(pos>0)bar.append(btn("‹",()=>go(-1),"Reculer d’une place","ib"));if(pos<g.items.length-1)bar.append(btn("›",()=>go(1),"Avancer d’une place","ib"))}
-  if(o.rot){bar.append(btn("↺",()=>{it.rot=(it.rot+270)%360;turn()},"Pivoter à gauche","ib"),btn("↻",()=>{it.rot=(it.rot+90)%360;turn()},"Pivoter à droite","ib"))}
-  if(o.add)bar.append(btn("＋",()=>o.add(it),"Ajouter au PDF final","ib"));
-  if(o.del)bar.append(btn("✕",()=>{g.items.splice(pos,1);g.render()},"Retirer cette page","ib"));
-  if(o.pick){t.style.cursor="pointer";t.onclick=()=>o.pick(it);if(g.selI===it.i)t.classList.add("sel");bar.append(btn("🔍",()=>openOne(g,pos),"Agrandir cette page","ib"))}
+  if(o.move){if(pos>0)bar.append(btn("‹",()=>go(-1),tx("back1"),"ib"));if(pos<g.items.length-1)bar.append(btn("›",()=>go(1),tx("fwd1"),"ib"))}
+  if(o.rot){bar.append(btn("↺",()=>{it.rot=(it.rot+270)%360;turn()},tx("rotL"),"ib"),btn("↻",()=>{it.rot=(it.rot+90)%360;turn()},tx("rotR"),"ib"))}
+  if(o.add)bar.append(btn("＋",()=>o.add(it),tx("addFinal"),"ib"));
+  if(o.del)bar.append(btn("✕",()=>{g.items.splice(pos,1);g.render()},tx("rmPage"),"ib"));
+  if(o.pick){t.style.cursor="pointer";t.onclick=()=>o.pick(it);if(g.selI===it.i)t.classList.add("sel");bar.append(btn("🔍",()=>openOne(g,pos),tx("zoom"),"ib"))}
   else t.onclick=()=>{if(Date.now()-lastDrag>300)openOne(g,pos)};
   if(o.drag){t.onpointerdown=e=>press(e,t,it,g,false);n.onpointerdown=e=>{e.stopPropagation();press(e,t,it,g,true)}}
   t.append(th,n,bar);return t;
@@ -180,7 +217,7 @@ function Grid(el,opt){
   const g={el,opt,items:[],selI:null};
   g.render=()=>{
     el.replaceChildren();
-    if(!g.items.length){const e=document.createElement("div");e.className="empty";e.textContent=opt.empty||"Aucune page.";el.append(e)}
+    if(!g.items.length){const e=document.createElement("div");e.className="empty";e.textContent=tx(opt.empty||"emptyPdf");el.append(e)}
     else g.items.forEach((it,i)=>el.append(mkTile(it,i,g)));
   };
   el._g=g;if(opt.drop)el.dataset.drop="1";return g;
@@ -242,42 +279,44 @@ function outline(doc,items){
   doc.catalog.set(PDFName.of("Outlines"),root);
 }
 
-const D=(multi,sub)=>`<label class="drop"><input type="file" accept="application/pdf,.pdf" ${multi?"multiple":""}><b>${multi?"Dépose des PDF ici":"Dépose un PDF ici"}</b><span>${sub||"ou clique pour le choisir"}</span></label>`;
-const N=`<label class="f">Nom du PDF créé<input class="name" type="text" placeholder="resultat" autocomplete="off"></label><p class="hint">L’extension .pdf est ajoutée automatiquement.</p>`;
-const G=`<button class="go" type="button">Créer le PDF</button><p class="msg" role="status"></p>`;
-$("#t1").innerHTML=D()+`<p class="hint">Touche une page pour l’agrandir. Pour la déplacer, maintiens appuyée la poignée ≡ sous la page, puis glisse-la où tu veux : près du bord d’une page, elle s’insère avant ou après ; au milieu d’une page, elles échangent leurs places (dans l’agrandissement, tu peux aussi saisir sa nouvelle position). Les boutons la reculent ‹, l’avancent ›, la pivotent ↺ ↻ ou la retirent ✕.</p><div class="grid" id="g1"></div><p><button class="mini" id="rst" type="button">Remettre l’ordre d’origine</button> <button class="mini" id="v1" type="button">Voir tout le PDF</button></p>`+N+G;
-$("#t2").innerHTML=D(true,"Les PDF chargés s’affichent ci-dessous, dans l’ordre de chargement")+`<p class="hint">Glisse des pages vers le PDF final, ou touche ＋ sous une page. « Tout ajouter » place un PDF entier : pour en insérer un dans un autre, ajoute le premier en entier, puis glisse les pages de l’autre à l’endroit voulu.</p><div id="srcs" class="srcs"></div><div class="win res"><header><span>PDF final</span><span><button class="mini" id="v2" type="button">Voir tout</button><button class="mini" id="clr" type="button">Vider</button></span></header><div class="body"><div class="grid" id="g2"></div></div></div>`+N+G;
-$("#t3").innerHTML=D()+`<p class="hint">Touche une page pour la choisir (🔍 pour l’agrandir), puis donne un titre au signet.</p><p><button class="mini" id="v3" type="button">Voir tout le PDF</button></p><div class="grid" id="g3"></div><div class="two"><input class="mt" type="text" placeholder="Titre, ex. Chapitre 1" aria-label="Titre du signet"><button class="mini" id="addm" type="button">Ajouter à la page choisie</button></div><p class="hint" id="sel">Aucune page choisie.</p><div class="list"></div>`+N+G;
+const D=(multi,sub)=>`<label class="drop"><input type="file" accept="application/pdf,.pdf" ${multi?"multiple":""}><b data-i="${multi?"dropMany":"dropOne"}"></b><span data-i="${sub||"dropSub"}"></span></label>`;
+const N=`<label class="f"><span data-i="nameLab"></span><input class="name" type="text" data-ph="nameph" autocomplete="off"></label><p class="hint" data-i="nameHint"></p>`;
+const G=`<button class="go" type="button" data-i="create"></button><p class="msg" role="status"></p>`;
+$("#t1").innerHTML=D()+`<p class="hint" data-i="hint1"></p><div class="grid" id="g1"></div><p><button class="mini" id="rst" type="button" data-i="reset"></button> <button class="mini" id="v1" type="button" data-i="viewWhole"></button></p>`+N+G;
+$("#t2").innerHTML=D(true,"dropSubMany")+`<p class="hint" data-i="hint2"></p><div id="srcs" class="srcs"></div><div class="win res"><header><span data-i="final"></span><span><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="body"><div class="grid" id="g2"></div></div></div>`+N+G;
+$("#t3").innerHTML=D()+`<p class="hint" data-i="hint3"></p><p><button class="mini" id="v3" type="button" data-i="viewWhole"></button></p><div class="grid" id="g3"></div><div class="two"><input class="mt" type="text" data-ph="mtph" data-al="mtal"><button class="mini" id="addm" type="button" data-i="addm"></button></div><p class="hint" id="sel"></p><div class="list"></div>`+N+G;
 
 $$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$$(".sheet section").forEach(s=>s.hidden=s.id!==b.dataset.t)});
 
 function rows(el,arr,label,after){
   el.replaceChildren();
-  arr.forEach((x,i)=>{const r=document.createElement("div"),t=document.createElement("span");r.className="row";t.textContent=label(x);r.append(t,btn("✕",()=>{arr.splice(i,1);rows(el,arr,label,after);after()},"Retirer"));el.append(r)});
+  arr.forEach((x,i)=>{const r=document.createElement("div"),t=document.createElement("span");r.className="row";t.textContent=label(x);r.append(t,btn("✕",()=>{arr.splice(i,1);rows(el,arr,label,after);after()},tx("remove")));el.append(r)});
 }
 const wire=(sec,fn)=>{
-  const lab=$(".drop",sec),inp=$("input",lab),h=async fs=>{try{await fn(fs,lab)}catch(e){say(sec,BAD,1)}};
+  const lab=$(".drop",sec),inp=$("input",lab),h=async fs=>{try{await fn(fs,lab)}catch(e){say(sec,tx("bad"),1)}};
   inp.onchange=()=>{h([...inp.files]);inp.value=""};
   lab.ondragover=e=>{e.preventDefault();lab.classList.add("over")};lab.ondragleave=()=>lab.classList.remove("over");
   lab.ondrop=e=>{e.preventDefault();lab.classList.remove("over");h([...e.dataTransfer.files])};
 };
+const showDrop=lab=>{if(!lab.dataset.file)return;$("b",lab).textContent=lab.dataset.file;$("span",lab).textContent=tx("nPages",lab.dataset.n)};
+const setDrop=(lab,s)=>{lab.dataset.file=s.name;lab.dataset.n=s.n;showDrop(lab)};
 const one=(key,g)=>async(fs,lab)=>{
   if(!fs[0])return;const s=await addSrc(fs[0]);cur[key]=s;g.items=pages(s);g.render();
-  $("b",lab).textContent=s.name;$("span",lab).textContent=s.n+" pages";
+  setDrop(lab,s);
 };
 
-const g1=Grid($("#g1"),{drag:1,drop:1,move:1,rot:1,del:1,empty:"Dépose un PDF pour voir ses pages."});g1.render();
+const g1=Grid($("#g1"),{drag:1,drop:1,move:1,rot:1,del:1,empty:"emptyPdf"});g1.render();
 wire($("#t1"),one("t1",g1));
 $("#rst").onclick=()=>{if(cur.t1){g1.items=pages(cur.t1);g1.render()}};
-$("#v1").onclick=()=>openAll(g1.items,"PDF en cours");
+$("#v1").onclick=()=>openAll(g1.items,tx("current"));
 
-const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,empty:"Glisse des pages ici (ou touche ＋ sous une page)."});g2.render();
+const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,empty:"emptyG2"});g2.render();
 function renderSrcs(){
   const box=$("#srcs");box.replaceChildren();box.className="srcs"+(m.length>2?" many":"");
   m.forEach(id=>{
     const s=srcs[id],w=document.createElement("div"),h=document.createElement("header"),t=document.createElement("span"),bar=document.createElement("span");
-    w.className="win";w.style.borderTop="4px solid "+color(id);t.textContent=s.name+", "+s.n+" pages";
-    bar.append(btn("Voir",()=>openAll(pages(s),s.name),"Voir tout ce PDF"),btn("Tout ajouter",()=>{pages(s).forEach(p=>g2.items.push(p));g2.render()}),btn("✕",()=>{m.splice(m.indexOf(id),1);g2.items=g2.items.filter(x=>x.src!==id);renderSrcs();g2.render()},"Retirer ce PDF"));
+    w.className="win";w.style.borderTop="4px solid "+color(id);t.textContent=s.name+", "+tx("nPages",s.n);
+    bar.append(btn(tx("view"),()=>openAll(pages(s),s.name),tx("viewThis")),btn(tx("addAll"),()=>{pages(s).forEach(p=>g2.items.push(p));g2.render()}),btn("✕",()=>{m.splice(m.indexOf(id),1);g2.items=g2.items.filter(x=>x.src!==id);renderSrcs();g2.render()},tx("rmPdf")));
     h.append(t,bar);
     const body=document.createElement("div"),ge=document.createElement("div");body.className="body";ge.className="grid";body.append(ge);w.append(h,body);box.append(w);
     const g=Grid(ge,{drag:1,add:it=>{g2.items.push({src:it.src,i:it.i,rot:0});g2.render()}});g.items=pages(s);g.render();
@@ -285,38 +324,56 @@ function renderSrcs(){
 }
 wire($("#t2"),async fs=>{for(const f of fs){const s=await addSrc(f);m.push(s.id)}renderSrcs()});
 $("#clr").onclick=()=>{g2.items=[];g2.render()};
-$("#v2").onclick=()=>openAll(g2.items,"PDF final");
+$("#v2").onclick=()=>openAll(g2.items,tx("final"));
 
-const g3=Grid($("#g3"),{tag:it=>{const k=marks.find(x=>x.page===it.i+1);return k&&k.title},empty:"Dépose un PDF pour voir ses pages.",
-  pick:it=>{g3.selI=it.i;g3.render();$("#sel").textContent="Page "+(it.i+1)+" choisie."}});g3.render();
-const t3=$("#t3"),redo3=()=>{rows($(".list",t3),marks,x=>x.title+", page "+x.page,redo3);g3.render()};
-wire(t3,async(fs,lab)=>{await one("t3",g3)(fs,lab);marks.length=0;g3.selI=null;$("#sel").textContent="Aucune page choisie.";redo3()});
-$("#v3").onclick=()=>openAll(g3.items,"PDF en cours");
+const g3=Grid($("#g3"),{tag:it=>{const k=marks.find(x=>x.page===it.i+1);return k&&k.title},empty:"emptyPdf",
+  pick:it=>{g3.selI=it.i;g3.render();updSel()}});g3.render();
+const updSel=()=>{$("#sel").textContent=g3.selI==null?tx("noSel"):tx("picked",g3.selI+1)};
+const t3=$("#t3"),redo3=()=>{rows($(".list",t3),marks,x=>tx("bmRow",x.title,x.page),redo3);g3.render()};
+wire(t3,async(fs,lab)=>{await one("t3",g3)(fs,lab);marks.length=0;g3.selI=null;updSel();redo3()});
+$("#v3").onclick=()=>openAll(g3.items,tx("current"));
 $("#addm").onclick=()=>{
   const ti=$(".mt",t3),title=ti.value.trim();
-  if(!cur.t3){say(t3,"Dépose d’abord un PDF.",1);return}
-  if(g3.selI==null){say(t3,"Choisis d’abord une page.",1);return}
-  if(!title){say(t3,"Donne un titre au signet.",1);return}
+  if(!cur.t3){say(t3,tx("needPdf"),1);return}
+  if(g3.selI==null){say(t3,tx("needPage"),1);return}
+  if(!title){say(t3,tx("needTitle"),1);return}
   marks.push({title,page:g3.selI+1});ti.value="";redo3();
 };
 
 const run={
-  t1:async()=>{if(!cur.t1)throw"Dépose d’abord un PDF.";if(!g1.items.length)throw"Il ne reste aucune page.";return[await build(g1.items),base(cur.t1)+"-modifie"]},
-  t2:async()=>{if(!g2.items.length)throw"Le PDF final est vide : glisse des pages dedans.";return[await build(g2.items),"fusion"]},
+  t1:async()=>{if(!cur.t1)throw tx("needPdf");if(!g1.items.length)throw tx("noPages");return[await build(g1.items),base(cur.t1)+tx("modSuf")]},
+  t2:async()=>{if(!g2.items.length)throw tx("finalEmpty");return[await build(g2.items),tx("mergeName")]},
   t3:async()=>{
-    if(!cur.t3)throw"Dépose d’abord un PDF.";if(!marks.length)throw"Ajoute au moins un signet.";
-    const doc=await PDFDocument.load(cur.t3.bytes);outline(doc,marks.slice().sort((a,b)=>a.page-b.page));return[doc,base(cur.t3)+"-signets"];
+    if(!cur.t3)throw tx("needPdf");if(!marks.length)throw tx("needMark");
+    const doc=await PDFDocument.load(cur.t3.bytes);outline(doc,marks.slice().sort((a,b)=>a.page-b.page));return[doc,base(cur.t3)+tx("bmSuf")];
   }
 };
 $$(".sheet section").forEach(sec=>{$(".go",sec).onclick=async()=>{
   try{
     const [doc,def]=await run[sec.id](),bytes=await doc.save(),fn=addPdf($(".name",sec).value||def);
-    if(!dl){say(sec,"Le téléchargement n’est pas disponible ici. Ouvre la page dans claude.ai.",1);return}
-    await dl.save({filename:fn,data:bytes});say(sec,"OK : "+fn+" créé.");
+    if(!dl){say(sec,tx("noDl"),1);return}
+    await dl.save({filename:fn,data:bytes});say(sec,tx("done",fn));
   }catch(e){
-    say(sec,typeof e==="string"?e:(e&&e.code==="declined"?"Téléchargement annulé.":(e&&e.code?"Impossible d’enregistrer le fichier ("+e.code+").":BAD)),1);
+    say(sec,typeof e==="string"?e:(e&&e.code==="declined"?tx("cancelled"):(e&&e.code?tx("saveFail",e.code):tx("bad"))),1);
   }
 }});
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  const md=$('meta[name="description"]');if(md)md.content=tx("meta");
+  $$("[data-i]").forEach(e=>{const d=e.closest(".drop");if(d&&d.dataset.file)return;e.textContent=tx(e.dataset.i)});
+  $$("[data-ph]").forEach(e=>{e.placeholder=tx(e.dataset.ph)});
+  $$("[data-al]").forEach(e=>e.setAttribute("aria-label",tx(e.dataset.al)));
+  $$(".drop").forEach(showDrop);
+  $("#lflag").innerHTML=FL[lang];document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $$(".sheet section .msg").forEach(e=>{e.style.display="none"});
+  closeV();g1.render();g2.render();g3.render();renderSrcs();redo3();updSel();
+}
+const ls=$("#lsel");
+ls.innerHTML=Object.keys(NAMES).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join("");
+ls.value=lang;
+ls.onchange=()=>{lang=ls.value;try{localStorage.setItem("atelier-lang",lang)}catch(e){}applyLang()};
+applyLang();
 </script>
 </body>
 </html>
