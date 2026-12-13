@@ -386,7 +386,8 @@ function applyLang(){
   closeV();g1.render();g2.render();g3.render();renderSrcs();redo3();updSel();
 }
 const inst=$("#inst"),instb=$("#instb"),instm=$("#instm"),instt=$("#instt");let dp=null;
-inst.hidden=location.protocol==="app:"||navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+const APP=location.protocol==="app:"||/AtelierPDFApp/.test(navigator.userAgent);
+inst.hidden=APP||navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
 const fitI=()=>{instm.style.transform="";const r=instm.getBoundingClientRect(),w=document.documentElement.clientWidth;let d=0;if(r.left<8)d=8-r.left;else if(r.right>w-8)d=w-8-r.right;if(d)instm.style.transform="translateX("+d+"px)"};
 const closeI=()=>{instm.hidden=true;instt.hidden=true;instb.setAttribute("aria-expanded","false")};
 instb.onclick=e=>{e.stopPropagation();const o=instm.hidden;instm.hidden=!o;instt.hidden=true;instb.setAttribute("aria-expanded",String(o));if(o)fitI()};
@@ -401,7 +402,7 @@ ls.innerHTML=Object.keys(NAMES).map(k=>`<option value="${k}">${NAMES[k]}</option
 ls.value=lang;
 ls.onchange=()=>{lang=ls.value;try{localStorage.setItem("atelier-lang",lang)}catch(e){}applyLang()};
 applyLang();
-if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+if("serviceWorker"in navigator&&location.protocol!=="file:"&&!APP)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 </script>
 </body>
 </html>
