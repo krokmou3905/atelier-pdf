@@ -216,7 +216,7 @@ function mkTile(it,pos,g){
   const turn=()=>{im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.72)":""):""};turn();
   thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend(tx("pN",it.i+1));warn()}});
   if(o.tag){const s=o.tag(it);if(s){const tg=document.createElement("span");tg.className="tag";tg.textContent="🔖 "+s;th.append(tg)}}
-  const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(pos+1);
+  const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(o.origin?pos+1:it.i+1);
   if(o.origin){const s=document.createElement("small");s.textContent=" ("+tx("pN",it.i+1)+")";n.append(s)}
   const bar=document.createElement("div");bar.className="bar";
   const go=d=>{const j=pos+d;[g.items[pos],g.items[j]]=[g.items[j],g.items[pos]];g.render()};
