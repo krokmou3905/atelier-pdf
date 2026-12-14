@@ -36,7 +36,7 @@ h1{font:800 clamp(2.6rem,9vw,4rem)/.95 "Bricolage Grotesque","IBM Plex Sans",sys
 .tabs button{flex:none;font:600 1rem "IBM Plex Sans",system-ui,sans-serif;color:var(--muted);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;margin-bottom:-1px;cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 button:focus-visible,input:focus-visible,.drop:focus-within,.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.sheet{background:var(--sheet);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:24px 22px 28px}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:24px 22px 28px}
 .sheet section[hidden]{display:none}
 .drop{position:relative;display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--paper)}
@@ -71,7 +71,7 @@ label.f{display:block;margin-top:20px;font-weight:600}
 .row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row span{flex:1;overflow-wrap:anywhere}
 .mini{font:600 .92rem "IBM Plex Sans",system-ui,sans-serif;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .two{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.two input{margin:0}
-.note{margin-top:26px;color:var(--muted);font-size:.9rem}
+.srcd{margin-top:16px}.srcd[hidden]{display:none}.srcd summary{cursor:pointer;font-weight:600;padding:6px 0}.sub{font:700 1.2rem "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:28px 0 0}.note{margin-top:26px;color:var(--muted);font-size:.9rem}
 .lang{flex-wrap:wrap}
 .inst{position:relative;margin-inline-end:10px}.inst[hidden]{display:none}
 .instb{font:600 1rem "IBM Plex Sans",system-ui,sans-serif;padding:6px 14px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);cursor:pointer}
@@ -103,16 +103,9 @@ select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="lang"><div class="inst" id="inst" hidden><button class="instb" id="instb" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="instm"><span data-i="inst"></span> ▾</button><div class="instm" id="instm" hidden><a href="https://github.com/krokmou3905/atelier-pdf/releases/latest/download/Atelier-PDF-Windows.zip" rel="noopener">Windows</a><a href="https://github.com/krokmou3905/atelier-pdf/releases/latest/download/Atelier-PDF-Mac-AppleSilicon.zip" rel="noopener" data-i="dlm1"></a><a href="https://github.com/krokmou3905/atelier-pdf/releases/latest/download/Atelier-PDF-Mac-Intel.zip" rel="noopener">Mac (Intel)</a><hr><button id="instw" type="button" data-i="instWeb"></button><p class="instt" id="instt" data-i="instTip" hidden></p></div></div><span id="lflag" aria-hidden="true"></span><label for="lsel" data-i="langLab"></label><select id="lsel"></select></div>
 <h1>Atelier PDF</h1>
 <p class="lead" data-i="lead"></p>
-<div class="tabs" role="tablist">
-<button role="tab" data-t="t1" aria-selected="true" data-i="tab1"></button>
-<button role="tab" data-t="t2" aria-selected="false" data-i="tab2"></button>
-<button role="tab" data-t="t3" aria-selected="false" data-i="tab3"></button>
-</div>
 <div class="sheet">
 <p id="warn" class="msg err" role="status" data-i="warn"></p>
-<section id="t1"></section>
-<section id="t2" hidden></section>
-<section id="t3" hidden></section>
+<section id="ws"></section>
 </div>
 <p class="note" data-i="note"></p>
 </main>
@@ -143,6 +136,9 @@ de:{langLab:"Sprache",lead:"Zieh deine gescannten PDFs hierher, sieh dir die Sei
 };
 const DW={"en":{"inst":"Install","dlm1":"Mac (Apple chip)","instWeb":"Install from the browser (phone, tablet, PC)","instTip":"iPhone/iPad: in Safari, tap Share, then “Add to Home Screen”. Android and PC: use your browser menu, then “Install app”."},"fr":{"inst":"Installer","dlm1":"Mac (puce Apple)","instWeb":"Installer depuis le navigateur (téléphone, tablette, PC)","instTip":"iPhone/iPad : dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Android et PC : menu du navigateur, puis « Installer l’application »."},"es":{"inst":"Instalar","dlm1":"Mac (chip Apple)","instWeb":"Instalar desde el navegador (móvil, tableta, PC)","instTip":"iPhone/iPad: en Safari, toca Compartir y luego «Añadir a pantalla de inicio». Android y PC: menú del navegador y «Instalar aplicación»."},"de":{"inst":"Installieren","dlm1":"Mac (Apple-Chip)","instWeb":"Über den Browser installieren (Handy, Tablet, PC)","instTip":"iPhone/iPad: In Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Android und PC: Browsermenü, dann „App installieren“."},"it":{"inst":"Installa","dlm1":"Mac (chip Apple)","instWeb":"Installa dal browser (telefono, tablet, PC)","instTip":"iPhone/iPad: in Safari tocca Condividi, poi «Aggiungi alla schermata Home». Android e PC: menu del browser, poi «Installa app»."},"pt":{"inst":"Instalar","dlm1":"Mac (chip Apple)","instWeb":"Instalar pelo navegador (celular, tablet, PC)","instTip":"iPhone/iPad: no Safari, toque em Compartilhar e depois em “Adicionar à Tela de Início”. Android e PC: menu do navegador e “Instalar app”."},"ru":{"inst":"Установить","dlm1":"Mac (чип Apple)","instWeb":"Установить из браузера (телефон, планшет, ПК)","instTip":"iPhone/iPad: в Safari нажми «Поделиться», затем «На экран “Домой”». Android и ПК: меню браузера, затем «Установить приложение»."},"zh":{"inst":"安装","dlm1":"Mac（Apple 芯片）","instWeb":"通过浏览器安装（手机、平板、电脑）","instTip":"iPhone/iPad：在 Safari 中点按“分享”，再选“添加到主屏幕”。Android 和电脑：打开浏览器菜单，选择“安装应用”。"},"ja":{"inst":"インストール","dlm1":"Mac（Appleチップ）","instWeb":"ブラウザからインストール（スマホ・タブレット・PC）","instTip":"iPhone/iPad：Safariで共有をタップし、「ホーム画面に追加」を選びます。AndroidとPC：ブラウザのメニューから「アプリをインストール」を選びます。"},"ar":{"inst":"تثبيت","dlm1":"Mac (شريحة Apple)","instWeb":"التثبيت من المتصفح (هاتف، لوحي، كمبيوتر)","instTip":"iPhone/iPad: في Safari اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية». Android والكمبيوتر: من قائمة المتصفح اختر «تثبيت التطبيق»."}};
 Object.keys(DW).forEach(k=>Object.assign(L[k],DW[k]));
+const NW={en:{hintW:"Drop one or more PDFs: their pages join the document below. Tap a page to enlarge it. To move it, hold the ≡ handle and drag (near an edge: inserted before or after; in the middle: swap). The buttons move ‹ ›, rotate ↺ ↻, bookmark 🔖 or remove ✕. To insert pages from another PDF, open “Source PDFs” and drag them in, or tap ＋.",srcT:"Source PDFs ({0})",emptyW:"Drop PDFs above: their pages appear here.",dropSubW:"Their pages are added to the document below",addMark:"Bookmark this page",bmHint:"Tap 🔖 under a page, type a title, then add the bookmark. Bookmarks follow their page when you reorder."},
+fr:{hintW:"Dépose un ou plusieurs PDF : leurs pages rejoignent le document ci-dessous. Touche une page pour l’agrandir. Pour la déplacer, maintiens la poignée ≡ et glisse (près d’un bord : insérée avant ou après ; au milieu : échange). Les boutons déplacent ‹ ›, pivotent ↺ ↻, ajoutent un signet 🔖 ou retirent ✕. Pour insérer des pages d’un autre PDF, ouvre « PDF sources » et glisse-les, ou touche ＋.",srcT:"PDF sources ({0})",emptyW:"Dépose des PDF ci-dessus : leurs pages apparaissent ici.",dropSubW:"Leurs pages sont ajoutées au document ci-dessous",addMark:"Ajouter un signet à cette page",bmHint:"Touche 🔖 sous une page, saisis un titre, puis ajoute le signet. Les signets suivent leur page quand tu réorganises."}};
+Object.keys(NW).forEach(k=>Object.assign(L[k],NW[k]));
 const NAMES={en:"English",fr:"Français",es:"Español",de:"Deutsch",it:"Italiano",pt:"Português",ru:"Русский",zh:"中文",ja:"日本語",ar:"العربية"};
 const FL={
 en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>',
@@ -216,14 +212,16 @@ function mkTile(it,pos,g){
   const turn=()=>{im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.72)":""):""};turn();
   thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend(tx("pN",it.i+1));warn()}});
   if(o.tag){const s=o.tag(it);if(s){const tg=document.createElement("span");tg.className="tag";tg.textContent="🔖 "+s;th.append(tg)}}
-  const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(o.origin?pos+1:it.i+1);
+  const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(pos+1);
   if(o.origin){const s=document.createElement("small");s.textContent=" ("+tx("pN",it.i+1)+")";n.append(s)}
   const bar=document.createElement("div");bar.className="bar";
   const go=d=>{const j=pos+d;[g.items[pos],g.items[j]]=[g.items[j],g.items[pos]];g.render()};
   if(o.move){if(pos>0)bar.append(btn("‹",()=>go(-1),tx("back1"),"ib"));if(pos<g.items.length-1)bar.append(btn("›",()=>go(1),tx("fwd1"),"ib"))}
   if(o.rot){bar.append(btn("↺",()=>{it.rot=(it.rot+270)%360;turn()},tx("rotL"),"ib"),btn("↻",()=>{it.rot=(it.rot+90)%360;turn()},tx("rotR"),"ib"))}
   if(o.add)bar.append(btn("＋",()=>o.add(it),tx("addFinal"),"ib"));
+  if(o.mark)bar.append(btn("🔖",()=>{g.sel=it;g.render();const mt=$(".mt");if(mt)mt.focus()},tx("addMark"),"ib"));
   if(o.del)bar.append(btn("✕",()=>{g.items.splice(pos,1);g.render()},tx("rmPage"),"ib"));
+  if(g.sel===it)t.classList.add("sel");
   if(o.pick){t.style.cursor="pointer";t.onclick=()=>o.pick(it);if(g.selI===it.i)t.classList.add("sel");bar.append(btn("🔍",()=>openOne(g,pos),tx("zoom"),"ib"))}
   else t.onclick=()=>{if(Date.now()-lastDrag>300)openOne(g,pos)};
   if(o.drag){t.onpointerdown=e=>press(e,t,it,g,false);n.onpointerdown=e=>{e.stopPropagation();press(e,t,it,g,true)}}
@@ -295,18 +293,19 @@ function outline(doc,items){
   doc.catalog.set(PDFName.of("Outlines"),root);
 }
 
-const D=(multi,sub)=>`<label class="drop"><input type="file" accept="application/pdf,.pdf" ${multi?"multiple":""}><b data-i="${multi?"dropMany":"dropOne"}"></b><span data-i="${sub||"dropSub"}"></span></label>`;
+const D=`<label class="drop"><input type="file" accept="application/pdf,.pdf" multiple><b data-i="dropMany"></b><span data-i="dropSubW"></span></label>`;
 const N=`<label class="f"><span data-i="nameLab"></span><input class="name" type="text" data-ph="nameph" autocomplete="off"></label><p class="hint" data-i="nameHint"></p>`;
 const G=`<button class="go" type="button" data-i="create"></button><p class="msg" role="status"></p>`;
-$("#t1").innerHTML=D()+`<p class="hint" data-i="hint1"></p><div class="grid" id="g1"></div><p><button class="mini" id="rst" type="button" data-i="reset"></button> <button class="mini" id="v1" type="button" data-i="viewWhole"></button></p>`+N+G;
-$("#t2").innerHTML=D(true,"dropSubMany")+`<p class="hint" data-i="hint2"></p><div id="srcs" class="srcs"></div><div class="win res"><header><span data-i="final"></span><span><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="body"><div class="grid" id="g2"></div></div></div>`+N+G;
-$("#t3").innerHTML=D()+`<p class="hint" data-i="hint3"></p><p><button class="mini" id="v3" type="button" data-i="viewWhole"></button></p><div class="grid" id="g3"></div><div class="two"><input class="mt" type="text" data-ph="mtph" data-al="mtal"><button class="mini" id="addm" type="button" data-i="addm"></button></div><p class="hint" id="sel"></p><div class="list"></div>`+N+G;
-
-$$(".tabs button").forEach(b=>b.onclick=()=>{$$(".tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$$(".sheet section").forEach(s=>s.hidden=s.id!==b.dataset.t)});
+const ws=$("#ws");
+ws.innerHTML=D+`<p class="hint" data-i="hintW"></p>
+<details class="srcd" id="srcd" hidden><summary id="srct"></summary><div id="srcs" class="srcs"></div></details>
+<div class="win res"><header><span data-i="final"></span><span><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="rst" type="button" data-i="reset"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="body"><div class="grid" id="g2"></div></div></div>
+<h2 class="sub" data-i="tab3"></h2><p class="hint" data-i="bmHint"></p>
+<div class="two"><input class="mt" type="text" data-ph="mtph" data-al="mtal"><button class="mini" id="addm" type="button" data-i="addm"></button></div><p class="hint" id="sel"></p><div class="list"></div>`+N+G;
 
 function rows(el,arr,label,after){
   el.replaceChildren();
-  arr.forEach((x,i)=>{const r=document.createElement("div"),t=document.createElement("span");r.className="row";t.textContent=label(x);r.append(t,btn("✕",()=>{arr.splice(i,1);rows(el,arr,label,after);after()},tx("remove")));el.append(r)});
+  arr.forEach((x,i)=>{const r=document.createElement("div"),t=document.createElement("span");r.className="row";t.textContent=label(x);r.append(t,btn("✕",()=>{arr.splice(i,1);after()},tx("remove")));el.append(r)});
 }
 const wire=(sec,fn)=>{
   const lab=$(".drop",sec),inp=$("input",lab),h=async fs=>{try{await fn(fs,lab)}catch(e){say(sec,tx("bad"),1)}};
@@ -314,21 +313,20 @@ const wire=(sec,fn)=>{
   lab.ondragover=e=>{e.preventDefault();lab.classList.add("over")};lab.ondragleave=()=>lab.classList.remove("over");
   lab.ondrop=e=>{e.preventDefault();lab.classList.remove("over");h([...e.dataTransfer.files])};
 };
-const showDrop=lab=>{if(!lab.dataset.file)return;$("b",lab).textContent=lab.dataset.file;$("span",lab).textContent=tx("nPages",lab.dataset.n)};
-const setDrop=(lab,s)=>{lab.dataset.file=s.name;lab.dataset.n=s.n;showDrop(lab)};
-const one=(key,g)=>async(fs,lab)=>{
-  if(!fs[0])return;const s=await addSrc(fs[0]);cur[key]=s;g.items=pages(s);g.render();
-  setDrop(lab,s);
+const showDrop=()=>{};
+
+const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,mark:1,empty:"emptyW",tag:it=>{const k=marks.find(x=>x.it===it);return k&&k.title}});
+const lst=$(".list",ws),r0=g2.render;
+const updSel=()=>{$("#sel").textContent=g2.sel&&g2.items.includes(g2.sel)?tx("picked",g2.items.indexOf(g2.sel)+1):tx("noSel")};
+g2.render=()=>{
+  for(let i=marks.length;i--;)if(!g2.items.includes(marks[i].it))marks.splice(i,1);
+  r0();rows(lst,marks,x=>tx("bmRow",x.title,g2.items.indexOf(x.it)+1),()=>g2.render());updSel();
 };
+g2.render();
 
-const g1=Grid($("#g1"),{drag:1,drop:1,move:1,rot:1,del:1,empty:"emptyPdf"});g1.render();
-wire($("#t1"),one("t1",g1));
-$("#rst").onclick=()=>{if(cur.t1){g1.items=pages(cur.t1);g1.render()}};
-$("#v1").onclick=()=>openAll(g1.items,tx("current"));
-
-const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,empty:"emptyG2"});g2.render();
 function renderSrcs(){
   const box=$("#srcs");box.replaceChildren();box.className="srcs"+(m.length>2?" many":"");
+  $("#srcd").hidden=!m.length;$("#srct").textContent=tx("srcT",m.length);
   m.forEach(id=>{
     const s=srcs[id],w=document.createElement("div"),h=document.createElement("header"),t=document.createElement("span"),bar=document.createElement("span");
     w.className="win";w.style.borderTop="4px solid "+color(id);t.textContent=s.name+", "+tx("nPages",s.n);
@@ -338,41 +336,37 @@ function renderSrcs(){
     const g=Grid(ge,{drag:1,add:it=>{g2.items.push({src:it.src,i:it.i,rot:0});g2.render()}});g.items=pages(s);g.render();
   });
 }
-wire($("#t2"),async fs=>{for(const f of fs){const s=await addSrc(f);m.push(s.id)}renderSrcs()});
+wire(ws,async fs=>{for(const f of fs){const s=await addSrc(f);m.push(s.id);pages(s).forEach(p=>g2.items.push(p));renderSrcs();g2.render()}});
 $("#clr").onclick=()=>{g2.items=[];g2.render()};
+$("#rst").onclick=()=>{
+  const old=marks.map(k=>({title:k.title,s:k.it.src,i:k.it.i}));
+  g2.items=m.flatMap(id=>pages(srcs[id]));marks.length=0;
+  old.forEach(o=>{const it=g2.items.find(x=>x.src===o.s&&x.i===o.i);if(it)marks.push({title:o.title,it})});
+  g2.render();
+};
 $("#v2").onclick=()=>openAll(g2.items,tx("final"));
-
-const g3=Grid($("#g3"),{tag:it=>{const k=marks.find(x=>x.page===it.i+1);return k&&k.title},empty:"emptyPdf",
-  pick:it=>{g3.selI=it.i;g3.render();updSel()}});g3.render();
-const updSel=()=>{$("#sel").textContent=g3.selI==null?tx("noSel"):tx("picked",g3.selI+1)};
-const t3=$("#t3"),redo3=()=>{rows($(".list",t3),marks,x=>tx("bmRow",x.title,x.page),redo3);g3.render()};
-wire(t3,async(fs,lab)=>{await one("t3",g3)(fs,lab);marks.length=0;g3.selI=null;updSel();redo3()});
-$("#v3").onclick=()=>openAll(g3.items,tx("current"));
-$("#addm").onclick=()=>{
-  const ti=$(".mt",t3),title=ti.value.trim();
-  if(!cur.t3){say(t3,tx("needPdf"),1);return}
-  if(g3.selI==null){say(t3,tx("needPage"),1);return}
-  if(!title){say(t3,tx("needTitle"),1);return}
-  marks.push({title,page:g3.selI+1});ti.value="";redo3();
+const addMark=()=>{
+  const ti=$(".mt",ws),title=ti.value.trim();
+  if(!g2.items.length){say(ws,tx("needPdf"),1);return}
+  if(!g2.sel||!g2.items.includes(g2.sel)){say(ws,tx("needPage"),1);return}
+  if(!title){say(ws,tx("needTitle"),1);return}
+  marks.push({title,it:g2.sel});ti.value="";g2.render();
 };
+$("#addm").onclick=addMark;
+$(".mt",ws).onkeydown=e=>{if(e.key==="Enter")addMark()};
 
-const run={
-  t1:async()=>{if(!cur.t1)throw tx("needPdf");if(!g1.items.length)throw tx("noPages");return[await build(g1.items),base(cur.t1)+tx("modSuf")]},
-  t2:async()=>{if(!g2.items.length)throw tx("finalEmpty");return[await build(g2.items),tx("mergeName")]},
-  t3:async()=>{
-    if(!cur.t3)throw tx("needPdf");if(!marks.length)throw tx("needMark");
-    const doc=await PDFDocument.load(cur.t3.bytes);outline(doc,marks.slice().sort((a,b)=>a.page-b.page));return[doc,base(cur.t3)+tx("bmSuf")];
-  }
-};
-$$(".sheet section").forEach(sec=>{$(".go",sec).onclick=async()=>{
+$(".go",ws).onclick=async()=>{
   try{
-    const [doc,def]=await run[sec.id](),bytes=await doc.save(),fn=addPdf($(".name",sec).value||def);
-    if(!dl){say(sec,tx("noDl"),1);return}
-    await dl.save({filename:fn,data:bytes});say(sec,tx("done",fn));
+    if(!g2.items.length)throw tx("finalEmpty");
+    const doc=await build(g2.items);
+    if(marks.length)outline(doc,marks.map(k=>({title:k.title,page:g2.items.indexOf(k.it)+1})).sort((a,b)=>a.page-b.page));
+    const bytes=await doc.save(),def=m.length===1?base(srcs[m[0]])+tx("modSuf"):tx("mergeName"),fn=addPdf($(".name",ws).value||def);
+    if(!dl){say(ws,tx("noDl"),1);return}
+    await dl.save({filename:fn,data:bytes});say(ws,tx("done",fn));
   }catch(e){
-    say(sec,typeof e==="string"?e:(e&&e.code==="declined"?tx("cancelled"):(e&&e.code?tx("saveFail",e.code):tx("bad"))),1);
+    say(ws,typeof e==="string"?e:(e&&e.code==="declined"?tx("cancelled"):(e&&e.code?tx("saveFail",e.code):tx("bad"))),1);
   }
-}});
+};
 
 function applyLang(){
   document.documentElement.lang=lang;
@@ -380,10 +374,10 @@ function applyLang(){
   $$("[data-i]").forEach(e=>{const d=e.closest(".drop");if(d&&d.dataset.file)return;e.textContent=tx(e.dataset.i)});
   $$("[data-ph]").forEach(e=>{e.placeholder=tx(e.dataset.ph)});
   $$("[data-al]").forEach(e=>e.setAttribute("aria-label",tx(e.dataset.al)));
-  $$(".drop").forEach(showDrop);
+  
   $("#lflag").innerHTML=FL[lang];document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   $$(".sheet section .msg").forEach(e=>{e.style.display="none"});
-  closeV();g1.render();g2.render();g3.render();renderSrcs();redo3();updSel();
+  closeV();renderSrcs();g2.render();
 }
 const inst=$("#inst"),instb=$("#instb"),instm=$("#instm"),instt=$("#instt");let dp=null;
 const APP=location.protocol==="app:"||/AtelierPDFApp/.test(navigator.userAgent);
@@ -406,4 +400,3 @@ if("serviceWorker"in navigator&&location.protocol!=="file:"&&!APP)addEventListen
 </script>
 </body>
 </html>
-
