@@ -71,7 +71,7 @@ label.f{display:block;margin-top:20px;font-weight:600}
 .row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row span{flex:1;overflow-wrap:anywhere}
 .mini{font:600 .92rem "IBM Plex Sans",system-ui,sans-serif;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .two{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.two input{margin:0}
-.how{margin:10px 0 0;padding-inline-start:1.2em;color:var(--muted);font-size:.95rem}.how li{margin:2px 0}.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}.tb input{font:400 1rem "IBM Plex Sans",system-ui,sans-serif;width:120px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.tb input[type=number]{width:70px}.tb .hint{margin:0}.mini:disabled{opacity:.45;cursor:default}.tile.chk{outline:3px solid var(--accent)}.srcd{margin-top:16px}.srcd[hidden]{display:none}.srcd summary{cursor:pointer;font-weight:600;padding:6px 0}.sub{font:700 1.2rem "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:28px 0 0}.note{margin-top:26px;color:var(--muted);font-size:.9rem}
+.how{margin:10px 0 0;padding-inline-start:1.2em;color:var(--muted);font-size:.95rem}.how li{margin:2px 0}.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}.tb input{font:400 1rem "IBM Plex Sans",system-ui,sans-serif;width:120px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.tb input[type=number]{width:70px}.tb input[type=checkbox]{width:auto}.tb label{display:flex;gap:6px;align-items:center}.tb select{font:400 1rem "IBM Plex Sans",system-ui,sans-serif;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.tb .hint{margin:0}.mini:disabled{opacity:.45;cursor:default}.tile.chk{outline:3px solid var(--accent)}.srcd{margin-top:16px}.srcd[hidden]{display:none}.srcd summary{cursor:pointer;font-weight:600;padding:6px 0}.sub{font:700 1.2rem "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:28px 0 0}.note{margin-top:26px;color:var(--muted);font-size:.9rem}
 .lang{flex-wrap:wrap}
 .inst{position:relative;margin-inline-end:10px}.inst[hidden]{display:none}
 .instb{font:600 1rem "IBM Plex Sans",system-ui,sans-serif;padding:6px 14px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);cursor:pointer}
@@ -142,6 +142,9 @@ Object.keys(NW).forEach(k=>Object.assign(L[k],NW[k]));
 const NX={en:{hw1:"Drop one or more PDFs: their pages appear below.",hw2:"Tap a page to enlarge it.",hw3:"Hold ≡ and drag to move a page.",hw4:"☐ selects pages: rotate, duplicate, move, remove or extract them together.",hw5:"‹ › move · ↺ ↻ rotate · 🔖 bookmark · ✕ remove",hw6:"To insert pages from another PDF, open “Source PDFs”.",hw7:"Shortcuts: Ctrl+Z undo · Ctrl+A select all · Del remove.",bmHint:"Tap 🔖 under a page, type a title, then add.",undo:"↶ Undo",redo:"↷ Redo",selAll:"Select all",selNone:"None",dup:"Duplicate",toStart:"To start",toEnd:"To end",rmSel:"Remove",extract:"Extract",rngPh:"Pages, e.g. 3-7, 10",rngAl:"Pages to select",rngGo:"Select",splitL:"Split into files of",splitU:"pages",splitGo:"Split",splitSel:"Split selection",nSel:"{0} selected",selPage:"Select this page",extSuf:"-extract"},
 fr:{hw1:"Dépose un ou plusieurs PDF : leurs pages apparaissent ci-dessous.",hw2:"Touche une page pour l’agrandir.",hw3:"Maintiens ≡ et glisse pour déplacer une page.",hw4:"☐ sélectionne des pages : pivote, duplique, déplace, retire ou extrais-les ensemble.",hw5:"‹ › déplacer · ↺ ↻ pivoter · 🔖 signet · ✕ retirer",hw6:"Pour insérer des pages d’un autre PDF, ouvre « PDF sources ».",hw7:"Raccourcis : Ctrl+Z annuler · Ctrl+A tout sélectionner · Suppr retirer.",bmHint:"Touche 🔖 sous une page, saisis un titre, puis ajoute.",undo:"↶ Annuler",redo:"↷ Rétablir",selAll:"Tout sélectionner",selNone:"Aucune",dup:"Dupliquer",toStart:"Au début",toEnd:"À la fin",rmSel:"Retirer",extract:"Extraire",rngPh:"Pages, ex. 3-7, 10",rngAl:"Pages à sélectionner",rngGo:"Sélectionner",splitL:"Découper en fichiers de",splitU:"pages",splitGo:"Découper",splitSel:"Découper la sélection",nSel:"{0} sélectionnée(s)",selPage:"Sélectionner cette page",extSuf:"-extrait"}};
 Object.keys(NX).forEach(k=>Object.assign(L[k],NX[k]));
+const NY={en:{dropMany:"Drop PDFs or photos here",bad:"This file isn’t a readable PDF or image (or it is password-protected).",hw1:"Drop PDFs or photos: their pages appear below.",hw8:"Adjust: straighten, crop, find blank pages. Compress when exporting.",adjL:"Adjust selection:",skewAl:"Straighten, in degrees (positive = clockwise)",cropT:"Crop top, %",cropB:"Crop bottom, %",cropL:"Crop left, %",cropR:"Crop right, %",adjGo:"Apply",adjClr:"Undo adjustments",blankGo:"Find blank pages",blankN:"{0} blank page(s) selected: check them, then Remove.",blankNone:"No blank page found.",cmpL:"Compress (pages become images)",cq1:"Small file",cq2:"Balanced",cq3:"Best quality",busy:"Working: page {0} of {1}…",noPrev:"Previews are needed to do this."},
+fr:{dropMany:"Dépose des PDF ou des photos ici",bad:"Ce fichier n’est ni un PDF lisible ni une image (ou il est protégé par un mot de passe).",hw1:"Dépose des PDF ou des photos : leurs pages apparaissent ci-dessous.",hw8:"Ajuster : redresser, rogner, repérer les pages blanches. Compresser à l’export.",adjL:"Ajuster la sélection :",skewAl:"Redresser, en degrés (positif = sens horaire)",cropT:"Rogner en haut, %",cropB:"Rogner en bas, %",cropL:"Rogner à gauche, %",cropR:"Rogner à droite, %",adjGo:"Appliquer",adjClr:"Annuler les ajustements",blankGo:"Repérer les pages blanches",blankN:"{0} page(s) blanche(s) sélectionnée(s) : vérifie-les, puis Retirer.",blankNone:"Aucune page blanche trouvée.",cmpL:"Compresser (les pages deviennent des images)",cq1:"Petit fichier",cq2:"Équilibré",cq3:"Meilleure qualité",busy:"Traitement : page {0} sur {1}…",noPrev:"Les aperçus sont nécessaires pour cette action."}};
+Object.keys(NY).forEach(k=>Object.assign(L[k],NY[k]));
 const NAMES={en:"English",fr:"Français",es:"Español",de:"Deutsch",it:"Italiano",pt:"Português",ru:"Русский",zh:"中文",ja:"日本語",ar:"العربية"};
 const FL={
 en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>',
@@ -212,8 +215,9 @@ function mkTile(it,pos,g){
   const o=g.opt,t=document.createElement("div");t.className="tile";t.dataset.i=pos;t.oncontextmenu=e=>e.preventDefault();
   if(o.color)t.style.borderTop="4px solid "+color(it.src);
   const th=document.createElement("div"),im=new Image();th.className="thumb";im.alt=tx("pageN",it.i+1);im.draggable=false;th.append(im);
-  const turn=()=>{im.style.transform=it.rot?"rotate("+it.rot+"deg)"+(it.rot%180?" scale(.72)":""):""};turn();
-  thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend(tx("pN",it.i+1));warn()}});
+  const turn=()=>{const a=(it.rot||0)+(it.skew||0);im.style.transform=a?"rotate("+a+"deg)"+(it.rot%180?" scale(.72)":""):"";const c=it.crop;im.style.clipPath=c?"inset("+c[1]+"% "+c[2]+"% "+c[3]+"% "+c[0]+"%)":""};turn();
+  const ld=()=>thumb(it.src,it.i).then(u=>{if(u)im.src=u;else{im.remove();th.prepend(tx("pN",it.i+1));warn()}});
+  if("IntersectionObserver"in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();ld()}},{rootMargin:"300px"});io.observe(th)}else ld();
   if(o.tag){const s=o.tag(it);if(s){const tg=document.createElement("span");tg.className="tag";tg.textContent="🔖 "+s;th.append(tg)}}
   const n=document.createElement("div");n.className="num"+(o.drag?" grip":"");n.textContent=(o.drag?"≡ ":"")+(pos+1);
   if(o.origin){const s=document.createElement("small");s.textContent=" ("+tx("pN",it.i+1)+")";n.append(s)}
@@ -272,21 +276,72 @@ function drop(it,g,t){
   to.render();
 }
 
-async function build(items){
+async function build(items){return cmpOn()?buildImg(items):buildVec(items)}
+async function buildVec(items){
   const doc=await PDFDocument.create(),sd={},q={},used=new Set();
   for(const id of new Set(items.map(x=>x.src))){
     sd[id]=await PDFDocument.load(srcs[id].bytes);
-    const idx=[...new Set(items.filter(x=>x.src===id).map(x=>x.i))];
+    const idx=[...new Set(items.filter(x=>x.src===id&&!x.skew).map(x=>x.i))];
     (await doc.copyPages(sd[id],idx)).forEach((p,k)=>{q[id+":"+idx[k]]=p});
   }
   for(const it of items){
-    const k=it.src+":"+it.i;let p;
-    if(!used.has(k)){used.add(k);p=q[k]}else p=(await doc.copyPages(sd[it.src],[it.i]))[0];
+    const k=it.src+":"+it.i;let p,added=false;
+    if(it.skew)p=await skewPage(doc,sd[it.src].getPage(it.i),it.skew);
+    if(p)added=true;else if(!it.skew&&!used.has(k)){used.add(k);p=q[k]}else p=(await doc.copyPages(sd[it.src],[it.i]))[0];
+    if(it.crop)cropPage(p,it.crop);
     if(it.rot)p.setRotation(degrees(((p.getRotation().angle+it.rot)%360+360)%360));
-    doc.addPage(p);
+    if(!added)doc.addPage(p);
   }
   return doc;
 }
+
+const isImg=f=>/^image\//.test(f.type||"")||/\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name);
+const cmpOn=()=>{const c=$("#cmp");return !!(c&&c.checked)};
+const CQ={l:{dpi:100,q:.5},m:{dpi:150,q:.65},h:{dpi:200,q:.8}};
+const canv=(w,hh)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(hh));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);return[c,x]};
+const jpg=(c,q)=>new Promise(r=>c.toBlob(b=>b.arrayBuffer().then(a=>r(new Uint8Array(a))),"image/jpeg",q));
+async function imgFile(f){
+  let bm;try{bm=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){bm=await createImageBitmap(f)}
+  const k=Math.min(1,3508/Math.max(bm.width,bm.height)),[c,x]=canv(bm.width*k,bm.height*k);
+  x.drawImage(bm,0,0,c.width,c.height);
+  const doc=await PDFDocument.create(),img=await doc.embedJpg(await jpg(c,.92)),u=842/Math.max(c.width,c.height),p=doc.addPage([c.width*u,c.height*u]);
+  p.drawImage(img,{x:0,y:0,width:c.width*u,height:c.height*u});
+  const bytes=await doc.save();
+  return{name:f.name.replace(/\.[^.]+$/,"")+".pdf",arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)};
+}
+async function skewPage(doc,sp,deg){
+  if(!sp.node.Contents())return null;
+  const {width:w,height:hh}=sp.getSize(),r0=sp.getRotation().angle,emb=await doc.embedPage(sp),np=doc.addPage([w,hh]),t=-deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);
+  np.drawPage(emb,{x:w/2-(w/2*c-hh/2*s),y:hh/2-(w/2*s+hh/2*c),rotate:degrees(-deg)});
+  np.setRotation(degrees(r0));return np;
+}
+function cropPage(p,cr){
+  const [l,t,r,b]=cr.map(v=>v/100),a=p.getRotation().angle,mb=p.getMediaBox();
+  const [L,R,B,T]=a===90?[t,b,l,r]:a===180?[r,l,t,b]:a===270?[b,t,r,l]:[l,r,b,t];
+  p.setCropBox(mb.x+L*mb.width,mb.y+B*mb.height,mb.width*(1-L-R),mb.height*(1-B-T));
+}
+async function buildImg(items){
+  const q=CQ[$("#cq").value]||CQ.m,doc=await PDFDocument.create();let n=0;
+  for(const it of items){
+    say(ws,tx("busy",++n,items.length));
+    const s=srcs[it.src];if(!s||!s.pj)throw tx("noPrev");
+    const pg=await s.pj.getPage(it.i+1),v=pg.getViewport({scale:q.dpi/72});
+    let [c,x]=canv(v.width,v.height);await pg.render({canvasContext:x,viewport:v}).promise;
+    if(it.skew){const [d,y]=canv(c.width,c.height);y.translate(d.width/2,d.height/2);y.rotate(it.skew*Math.PI/180);y.drawImage(c,-c.width/2,-c.height/2);c=d}
+    if(it.crop){const [l,t,r,b]=it.crop.map(z=>z/100),sw=c.width*(1-l-r),sh=c.height*(1-t-b),[d,y]=canv(sw,sh);y.drawImage(c,l*c.width,t*c.height,sw,sh,0,0,d.width,d.height);c=d}
+    const img=await doc.embedJpg(await jpg(c,q.q)),w=c.width*72/q.dpi,hh=c.height*72/q.dpi,p=doc.addPage([w,hh]);
+    p.drawImage(img,{x:0,y:0,width:w,height:hh});if(it.rot)p.setRotation(degrees(it.rot));
+  }
+  return doc;
+}
+const sc=new Map();
+function ink(id,i){const k=id+":"+i;if(!sc.has(k))sc.set(k,new Promise(res=>{bchain=bchain.then(async()=>{try{
+  const s=srcs[id];if(!s||!s.pj)return res(null);
+  const pg=await s.pj.getPage(i+1),v=pg.getViewport({scale:300/pg.getViewport({scale:1}).width}),[c,x]=canv(v.width,v.height);
+  await pg.render({canvasContext:x,viewport:v}).promise;
+  const mx=Math.round(c.width*.06),my=Math.round(c.height*.06),w=c.width-2*mx,hh=c.height-2*my,d=x.getImageData(mx,my,w,hh).data;let n=0;
+  for(let p=0;p<d.length;p+=4)if(d[p]*.3+d[p+1]*.59+d[p+2]*.11<150)n++;
+  res(n/(w*hh))}catch(e){res(null)}})}));return sc.get(k)}
 function outline(doc,items){
   const ctx=doc.context,pg=doc.getPages(),root=ctx.nextRef(),refs=items.map(()=>ctx.nextRef());
   items.forEach((it,i)=>{
@@ -298,13 +353,13 @@ function outline(doc,items){
   doc.catalog.set(PDFName.of("Outlines"),root);
 }
 
-const D=`<label class="drop"><input type="file" accept="application/pdf,.pdf" multiple><b data-i="dropMany"></b><span data-i="dropSubW"></span></label>`;
+const D=`<label class="drop"><input type="file" accept="application/pdf,.pdf,image/*" multiple><b data-i="dropMany"></b><span data-i="dropSubW"></span></label>`;
 const N=`<label class="f"><span data-i="nameLab"></span><input class="name" type="text" data-ph="nameph" autocomplete="off"></label><p class="hint" data-i="nameHint"></p>`;
 const G=`<button class="go" type="button" data-i="create"></button><p class="msg" role="status"></p>`;
 const ws=$("#ws");
-ws.innerHTML=D+`<ul class="how"><li data-i="hw1"></li><li data-i="hw2"></li><li data-i="hw3"></li><li data-i="hw4"></li><li data-i="hw5"></li><li data-i="hw6"></li><li data-i="hw7"></li></ul>
+ws.innerHTML=D+`<ul class="how"><li data-i="hw1"></li><li data-i="hw2"></li><li data-i="hw3"></li><li data-i="hw4"></li><li data-i="hw5"></li><li data-i="hw6"></li><li data-i="hw7"></li><li data-i="hw8"></li></ul>
 <details class="srcd" id="srcd" hidden><summary id="srct"></summary><div id="srcs" class="srcs"></div></details>
-<div class="win res"><header><span data-i="final"></span><span><button class="mini" id="undo" type="button" data-i="undo"></button><button class="mini" id="redo" type="button" data-i="redo"></button><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="rst" type="button" data-i="reset"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="tb" id="tb"><button class="mini" id="tall" type="button" data-i="selAll"></button><button class="mini" id="tnone" type="button" data-i="selNone"></button><span class="hint" id="tn"></span><button class="mini" id="trl" data-act type="button" data-al="rotL">↺</button><button class="mini" id="trr" data-act type="button" data-al="rotR">↻</button><button class="mini" id="tdup" data-act type="button" data-i="dup"></button><button class="mini" id="tst" data-act type="button" data-i="toStart"></button><button class="mini" id="ten" data-act type="button" data-i="toEnd"></button><button class="mini" id="tdel" data-act type="button" data-i="rmSel"></button><button class="mini" id="text" data-act type="button" data-i="extract"></button></div><div class="tb"><input id="rng" type="text" data-ph="rngPh" data-al="rngAl"><button class="mini" id="rngb" type="button" data-i="rngGo"></button><span data-i="splitL"></span><input id="spn" type="number" min="1" value="10" data-al="splitU"><span data-i="splitU"></span><button class="mini" id="spb" type="button" data-i="splitGo"></button></div><div class="body"><div class="grid" id="g2"></div></div></div>
+<div class="win res"><header><span data-i="final"></span><span><button class="mini" id="undo" type="button" data-i="undo"></button><button class="mini" id="redo" type="button" data-i="redo"></button><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="rst" type="button" data-i="reset"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="tb" id="tb"><button class="mini" id="tall" type="button" data-i="selAll"></button><button class="mini" id="tnone" type="button" data-i="selNone"></button><span class="hint" id="tn"></span><button class="mini" id="trl" data-act type="button" data-al="rotL">↺</button><button class="mini" id="trr" data-act type="button" data-al="rotR">↻</button><button class="mini" id="tdup" data-act type="button" data-i="dup"></button><button class="mini" id="tst" data-act type="button" data-i="toStart"></button><button class="mini" id="ten" data-act type="button" data-i="toEnd"></button><button class="mini" id="tdel" data-act type="button" data-i="rmSel"></button><button class="mini" id="text" data-act type="button" data-i="extract"></button></div><div class="tb"><input id="rng" type="text" data-ph="rngPh" data-al="rngAl"><button class="mini" id="rngb" type="button" data-i="rngGo"></button><span data-i="splitL"></span><input id="spn" type="number" min="1" value="10" data-al="splitU"><span data-i="splitU"></span><button class="mini" id="spb" type="button" data-i="splitGo"></button></div><div class="tb"><span data-i="adjL"></span><input id="skw" type="number" min="-15" max="15" step="0.1" placeholder="↻°" data-al="skewAl"><input id="ct" type="number" min="0" max="45" step="0.5" placeholder="↑%" data-al="cropT"><input id="cb" type="number" min="0" max="45" step="0.5" placeholder="↓%" data-al="cropB"><input id="cl" type="number" min="0" max="45" step="0.5" placeholder="←%" data-al="cropL"><input id="cr" type="number" min="0" max="45" step="0.5" placeholder="→%" data-al="cropR"><button class="mini" id="adjb" data-act type="button" data-i="adjGo"></button><button class="mini" id="adjc" data-act type="button" data-i="adjClr"></button><button class="mini" id="blankb" type="button" data-i="blankGo"></button></div><div class="tb"><label><input type="checkbox" id="cmp"><span data-i="cmpL"></span></label><select id="cq" data-al="cmpL"><option value="m" data-i="cq2"></option><option value="l" data-i="cq1"></option><option value="h" data-i="cq3"></option></select></div><div class="body"><div class="grid" id="g2"></div></div></div>
 <h2 class="sub" data-i="tab3"></h2><p class="hint" data-i="bmHint"></p>
 <div class="two"><input class="mt" type="text" data-ph="mtph" data-al="mtal"><button class="mini" id="addm" type="button" data-i="addm"></button></div><p class="hint" id="sel"></p><div class="list"></div>`+N+G;
 
@@ -324,7 +379,7 @@ const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,mark:1
 const lst=$(".list",ws),r0=g2.render;
 const updSel=()=>{$("#sel").textContent=g2.sel&&g2.items.includes(g2.sel)?tx("picked",g2.items.indexOf(g2.sel)+1):tx("noSel")};
 const hist=[],H={p:-1};
-const snapS=()=>JSON.stringify({i:g2.items.map(x=>[x.src,x.i,x.rot]),k:marks.map(k=>[k.title,g2.items.indexOf(k.it)])});
+const snapS=()=>JSON.stringify({i:g2.items.map(x=>[x.src,x.i,x.rot,x.skew||0,x.crop||null]),k:marks.map(k=>[k.title,g2.items.indexOf(k.it)])});
 g2.render=()=>{
   for(let i=marks.length;i--;)if(!g2.items.includes(marks[i].it))marks.splice(i,1);
   g2.chosen.forEach(x=>{if(!g2.items.includes(x))g2.chosen.delete(x)});
@@ -333,7 +388,7 @@ g2.render=()=>{
   $("#undo").disabled=H.p<1;$("#redo").disabled=H.p>=hist.length-1;
   $("#tn").textContent=g2.chosen.size?tx("nSel",g2.chosen.size):"";
   $("#spb").textContent=tx(g2.chosen.size?"splitSel":"splitGo");
-  $$("#tb [data-act]").forEach(x=>x.disabled=!g2.chosen.size);
+  $$(".tb [data-act]").forEach(x=>x.disabled=!g2.chosen.size);
 };
 g2.render();
 
@@ -349,7 +404,7 @@ function renderSrcs(){
     const g=Grid(ge,{drag:1,add:it=>{g2.items.push({src:it.src,i:it.i,rot:0});g2.render()}});g.items=pages(s);g.render();
   });
 }
-wire(ws,async fs=>{for(const f of fs){const s=await addSrc(f);m.push(s.id);pages(s).forEach(p=>g2.items.push(p));renderSrcs();g2.render()}});
+wire(ws,async fs=>{for(const f of fs){const s=await addSrc(isImg(f)?await imgFile(f):f);m.push(s.id);pages(s).forEach(p=>g2.items.push(p));renderSrcs();g2.render()}});
 $("#clr").onclick=()=>{g2.items=[];g2.render()};
 $("#rst").onclick=()=>{
   const old=marks.map(k=>({title:k.title,s:k.it.src,i:k.it.i}));
@@ -379,13 +434,22 @@ $(".go",ws).onclick=async()=>{try{
   await saveDoc(doc,addPdf($(".name",ws).value||defName()));
 }catch(e){fail(e)}};
 const selItems=()=>g2.items.filter(x=>g2.chosen.has(x)),rotS=d=>{selItems().forEach(x=>x.rot=(x.rot+d)%360);g2.render()};
-const goH=d=>{const p=H.p+d;if(p<0||p>=hist.length)return;H.p=p;const o=JSON.parse(hist[p]);g2.items=o.i.map(a=>({src:a[0],i:a[1],rot:a[2]}));marks.length=0;o.k.forEach(k=>{if(g2.items[k[1]])marks.push({title:k[0],it:g2.items[k[1]]})});g2.sel=null;g2.chosen.clear();g2.render()};
+const goH=d=>{const p=H.p+d;if(p<0||p>=hist.length)return;H.p=p;const o=JSON.parse(hist[p]);g2.items=o.i.map(a=>({src:a[0],i:a[1],rot:a[2],skew:a[3],crop:a[4]}));marks.length=0;o.k.forEach(k=>{if(g2.items[k[1]])marks.push({title:k[0],it:g2.items[k[1]]})});g2.sel=null;g2.chosen.clear();g2.render()};
 const parse=s=>{const r=new Set();s.split(/[,;\s]+/).forEach(p=>{const q=p.match(/^(\d+)(?:-(\d+))?$/);if(!q)return;let a=+q[1],b=+(q[2]||q[1]);if(a>b)[a,b]=[b,a];for(let k=a;k<=b;k++)if(k>=1&&k<=g2.items.length)r.add(g2.items[k-1])});return r};
+const num=(id,lo,hi)=>Math.min(hi,Math.max(lo,+$(id).value||0));
+$("#adjb").onclick=()=>{const sk=num("#skw",-15,15),c=[num("#cl",0,45),num("#ct",0,45),num("#cr",0,45),num("#cb",0,45)],crop=c.some(v=>v)?c:null;selItems().forEach(x=>{x.skew=sk;x.crop=crop});g2.render()};
+$("#adjc").onclick=()=>{selItems().forEach(x=>{x.skew=0;x.crop=null});g2.render()};
+$("#blankb").onclick=async()=>{try{
+  if(!g2.items.length)throw tx("finalEmpty");
+  const hit=new Set();let k=0;
+  for(const it of g2.items){say(ws,tx("busy",++k,g2.items.length));const r=await ink(it.src,it.i);if(r!=null&&r<0.0015)hit.add(it)}
+  g2.chosen=hit;g2.render();say(ws,hit.size?tx("blankN",hit.size):tx("blankNone"));
+}catch(e){fail(e)}};
 $("#undo").onclick=()=>goH(-1);$("#redo").onclick=()=>goH(1);
 $("#tall").onclick=()=>{g2.chosen=new Set(g2.items);g2.render()};
 $("#tnone").onclick=()=>{g2.chosen.clear();g2.render()};
 $("#trl").onclick=()=>rotS(270);$("#trr").onclick=()=>rotS(90);
-$("#tdup").onclick=()=>{g2.items=g2.items.flatMap(x=>g2.chosen.has(x)?[x,{src:x.src,i:x.i,rot:x.rot}]:[x]);g2.render()};
+$("#tdup").onclick=()=>{g2.items=g2.items.flatMap(x=>g2.chosen.has(x)?[x,{src:x.src,i:x.i,rot:x.rot,skew:x.skew,crop:x.crop}]:[x]);g2.render()};
 $("#tst").onclick=()=>{const s=selItems();g2.items=[...s,...g2.items.filter(x=>!g2.chosen.has(x))];g2.render()};
 $("#ten").onclick=()=>{const s=selItems();g2.items=[...g2.items.filter(x=>!g2.chosen.has(x)),...s];g2.render()};
 $("#tdel").onclick=()=>{g2.items=g2.items.filter(x=>!g2.chosen.has(x));g2.render()};
