@@ -62,7 +62,7 @@ label.f{display:block;margin-top:20px;font-weight:600}
 .srcs.many{display:flex;flex-direction:column;max-height:560px;overflow-y:auto;padding-right:6px}
 .win{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--sheet);margin-top:0}
 .win header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:600;overflow-wrap:anywhere}
-.win header span:last-child{display:flex;gap:6px;flex:none}
+.win header span:last-child{display:flex;gap:6px;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end}
 .win .body{padding:0 12px 12px;overflow:auto;max-height:340px}
 .win.res{margin-top:16px;border-top:4px solid var(--accent)}.win.res .body{max-height:none}
 .go{margin-top:24px;font:600 1rem "IBM Plex Sans",system-ui,sans-serif;padding:12px 24px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);cursor:pointer}
@@ -71,7 +71,7 @@ label.f{display:block;margin-top:20px;font-weight:600}
 .row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.row span{flex:1;overflow-wrap:anywhere}
 .mini{font:600 .92rem "IBM Plex Sans",system-ui,sans-serif;min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .two{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:14px}.two input{margin:0}
-.srcd{margin-top:16px}.srcd[hidden]{display:none}.srcd summary{cursor:pointer;font-weight:600;padding:6px 0}.sub{font:700 1.2rem "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:28px 0 0}.note{margin-top:26px;color:var(--muted);font-size:.9rem}
+.how{margin:10px 0 0;padding-inline-start:1.2em;color:var(--muted);font-size:.95rem}.how li{margin:2px 0}.tb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}.tb input{font:400 1rem "IBM Plex Sans",system-ui,sans-serif;width:120px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}.tb input[type=number]{width:70px}.tb .hint{margin:0}.mini:disabled{opacity:.45;cursor:default}.tile.chk{outline:3px solid var(--accent)}.srcd{margin-top:16px}.srcd[hidden]{display:none}.srcd summary{cursor:pointer;font-weight:600;padding:6px 0}.sub{font:700 1.2rem "Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;margin:28px 0 0}.note{margin-top:26px;color:var(--muted);font-size:.9rem}
 .lang{flex-wrap:wrap}
 .inst{position:relative;margin-inline-end:10px}.inst[hidden]{display:none}
 .instb{font:600 1rem "IBM Plex Sans",system-ui,sans-serif;padding:6px 14px;border:0;border-radius:8px;background:var(--accent);color:var(--on-accent);cursor:pointer}
@@ -139,6 +139,9 @@ Object.keys(DW).forEach(k=>Object.assign(L[k],DW[k]));
 const NW={en:{hintW:"Drop one or more PDFs: their pages join the document below. Tap a page to enlarge it. To move it, hold the ≡ handle and drag (near an edge: inserted before or after; in the middle: swap). The buttons move ‹ ›, rotate ↺ ↻, bookmark 🔖 or remove ✕. To insert pages from another PDF, open “Source PDFs” and drag them in, or tap ＋.",srcT:"Source PDFs ({0})",emptyW:"Drop PDFs above: their pages appear here.",dropSubW:"Their pages are added to the document below",addMark:"Bookmark this page",bmHint:"Tap 🔖 under a page, type a title, then add the bookmark. Bookmarks follow their page when you reorder."},
 fr:{hintW:"Dépose un ou plusieurs PDF : leurs pages rejoignent le document ci-dessous. Touche une page pour l’agrandir. Pour la déplacer, maintiens la poignée ≡ et glisse (près d’un bord : insérée avant ou après ; au milieu : échange). Les boutons déplacent ‹ ›, pivotent ↺ ↻, ajoutent un signet 🔖 ou retirent ✕. Pour insérer des pages d’un autre PDF, ouvre « PDF sources » et glisse-les, ou touche ＋.",srcT:"PDF sources ({0})",emptyW:"Dépose des PDF ci-dessus : leurs pages apparaissent ici.",dropSubW:"Leurs pages sont ajoutées au document ci-dessous",addMark:"Ajouter un signet à cette page",bmHint:"Touche 🔖 sous une page, saisis un titre, puis ajoute le signet. Les signets suivent leur page quand tu réorganises."}};
 Object.keys(NW).forEach(k=>Object.assign(L[k],NW[k]));
+const NX={en:{hw1:"Drop one or more PDFs: their pages appear below.",hw2:"Tap a page to enlarge it.",hw3:"Hold ≡ and drag to move a page.",hw4:"☐ selects pages: rotate, duplicate, move, remove or extract them together.",hw5:"‹ › move · ↺ ↻ rotate · 🔖 bookmark · ✕ remove",hw6:"To insert pages from another PDF, open “Source PDFs”.",hw7:"Shortcuts: Ctrl+Z undo · Ctrl+A select all · Del remove.",bmHint:"Tap 🔖 under a page, type a title, then add.",undo:"↶ Undo",redo:"↷ Redo",selAll:"Select all",selNone:"None",dup:"Duplicate",toStart:"To start",toEnd:"To end",rmSel:"Remove",extract:"Extract",rngPh:"Pages, e.g. 3-7, 10",rngAl:"Pages to select",rngGo:"Select",splitL:"Split into files of",splitU:"pages",splitGo:"Split",nSel:"{0} selected",selPage:"Select this page",extSuf:"-extract"},
+fr:{hw1:"Dépose un ou plusieurs PDF : leurs pages apparaissent ci-dessous.",hw2:"Touche une page pour l’agrandir.",hw3:"Maintiens ≡ et glisse pour déplacer une page.",hw4:"☐ sélectionne des pages : pivote, duplique, déplace, retire ou extrais-les ensemble.",hw5:"‹ › déplacer · ↺ ↻ pivoter · 🔖 signet · ✕ retirer",hw6:"Pour insérer des pages d’un autre PDF, ouvre « PDF sources ».",hw7:"Raccourcis : Ctrl+Z annuler · Ctrl+A tout sélectionner · Suppr retirer.",bmHint:"Touche 🔖 sous une page, saisis un titre, puis ajoute.",undo:"↶ Annuler",redo:"↷ Rétablir",selAll:"Tout sélectionner",selNone:"Aucune",dup:"Dupliquer",toStart:"Au début",toEnd:"À la fin",rmSel:"Retirer",extract:"Extraire",rngPh:"Pages, ex. 3-7, 10",rngAl:"Pages à sélectionner",rngGo:"Sélectionner",splitL:"Découper en fichiers de",splitU:"pages",splitGo:"Découper",nSel:"{0} sélectionnée(s)",selPage:"Sélectionner cette page",extSuf:"-extrait"}};
+Object.keys(NX).forEach(k=>Object.assign(L[k],NX[k]));
 const NAMES={en:"English",fr:"Français",es:"Español",de:"Deutsch",it:"Italiano",pt:"Português",ru:"Русский",zh:"中文",ja:"日本語",ar:"العربية"};
 const FL={
 en:'<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>',
@@ -217,18 +220,20 @@ function mkTile(it,pos,g){
   const bar=document.createElement("div");bar.className="bar";
   const go=d=>{const j=pos+d;[g.items[pos],g.items[j]]=[g.items[j],g.items[pos]];g.render()};
   if(o.move){if(pos>0)bar.append(btn("‹",()=>go(-1),tx("back1"),"ib"));if(pos<g.items.length-1)bar.append(btn("›",()=>go(1),tx("fwd1"),"ib"))}
-  if(o.rot){bar.append(btn("↺",()=>{it.rot=(it.rot+270)%360;turn()},tx("rotL"),"ib"),btn("↻",()=>{it.rot=(it.rot+90)%360;turn()},tx("rotR"),"ib"))}
+  if(o.rot){bar.append(btn("↺",()=>{it.rot=(it.rot+270)%360;g.render()},tx("rotL"),"ib"),btn("↻",()=>{it.rot=(it.rot+90)%360;g.render()},tx("rotR"),"ib"))}
   if(o.add)bar.append(btn("＋",()=>o.add(it),tx("addFinal"),"ib"));
   if(o.mark)bar.append(btn("🔖",()=>{g.sel=it;g.render();const mt=$(".mt");if(mt)mt.focus()},tx("addMark"),"ib"));
   if(o.del)bar.append(btn("✕",()=>{g.items.splice(pos,1);g.render()},tx("rmPage"),"ib"));
   if(g.sel===it)t.classList.add("sel");
+  if(g.chosen.has(it))t.classList.add("chk");
+  if(o.check){const on=g.chosen.has(it);bar.prepend(btn(on?"☑":"☐",()=>{if(on)g.chosen.delete(it);else g.chosen.add(it);g.render()},tx("selPage"),"ib"))}
   if(o.pick){t.style.cursor="pointer";t.onclick=()=>o.pick(it);if(g.selI===it.i)t.classList.add("sel");bar.append(btn("🔍",()=>openOne(g,pos),tx("zoom"),"ib"))}
   else t.onclick=()=>{if(Date.now()-lastDrag>300)openOne(g,pos)};
   if(o.drag){t.onpointerdown=e=>press(e,t,it,g,false);n.onpointerdown=e=>{e.stopPropagation();press(e,t,it,g,true)}}
   t.append(th,n,bar);return t;
 }
 function Grid(el,opt){
-  const g={el,opt,items:[],selI:null};
+  const g={el,opt,items:[],selI:null,chosen:new Set()};
   g.render=()=>{
     el.replaceChildren();
     if(!g.items.length){const e=document.createElement("div");e.className="empty";e.textContent=tx(opt.empty||"emptyPdf");el.append(e)}
@@ -297,9 +302,9 @@ const D=`<label class="drop"><input type="file" accept="application/pdf,.pdf" mu
 const N=`<label class="f"><span data-i="nameLab"></span><input class="name" type="text" data-ph="nameph" autocomplete="off"></label><p class="hint" data-i="nameHint"></p>`;
 const G=`<button class="go" type="button" data-i="create"></button><p class="msg" role="status"></p>`;
 const ws=$("#ws");
-ws.innerHTML=D+`<p class="hint" data-i="hintW"></p>
+ws.innerHTML=D+`<ul class="how"><li data-i="hw1"></li><li data-i="hw2"></li><li data-i="hw3"></li><li data-i="hw4"></li><li data-i="hw5"></li><li data-i="hw6"></li><li data-i="hw7"></li></ul>
 <details class="srcd" id="srcd" hidden><summary id="srct"></summary><div id="srcs" class="srcs"></div></details>
-<div class="win res"><header><span data-i="final"></span><span><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="rst" type="button" data-i="reset"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="body"><div class="grid" id="g2"></div></div></div>
+<div class="win res"><header><span data-i="final"></span><span><button class="mini" id="undo" type="button" data-i="undo"></button><button class="mini" id="redo" type="button" data-i="redo"></button><button class="mini" id="v2" type="button" data-i="viewAll"></button><button class="mini" id="rst" type="button" data-i="reset"></button><button class="mini" id="clr" type="button" data-i="clear"></button></span></header><div class="tb" id="tb"><button class="mini" id="tall" type="button" data-i="selAll"></button><button class="mini" id="tnone" type="button" data-i="selNone"></button><span class="hint" id="tn"></span><button class="mini" id="trl" data-act type="button" data-al="rotL">↺</button><button class="mini" id="trr" data-act type="button" data-al="rotR">↻</button><button class="mini" id="tdup" data-act type="button" data-i="dup"></button><button class="mini" id="tst" data-act type="button" data-i="toStart"></button><button class="mini" id="ten" data-act type="button" data-i="toEnd"></button><button class="mini" id="tdel" data-act type="button" data-i="rmSel"></button><button class="mini" id="text" data-act type="button" data-i="extract"></button></div><div class="tb"><input id="rng" type="text" data-ph="rngPh" data-al="rngAl"><button class="mini" id="rngb" type="button" data-i="rngGo"></button><span data-i="splitL"></span><input id="spn" type="number" min="1" value="10" data-al="splitU"><span data-i="splitU"></span><button class="mini" id="spb" type="button" data-i="splitGo"></button></div><div class="body"><div class="grid" id="g2"></div></div></div>
 <h2 class="sub" data-i="tab3"></h2><p class="hint" data-i="bmHint"></p>
 <div class="two"><input class="mt" type="text" data-ph="mtph" data-al="mtal"><button class="mini" id="addm" type="button" data-i="addm"></button></div><p class="hint" id="sel"></p><div class="list"></div>`+N+G;
 
@@ -315,12 +320,19 @@ const wire=(sec,fn)=>{
 };
 const showDrop=()=>{};
 
-const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,mark:1,empty:"emptyW",tag:it=>{const k=marks.find(x=>x.it===it);return k&&k.title}});
+const g2=Grid($("#g2"),{drag:1,drop:1,move:1,rot:1,del:1,origin:1,color:1,mark:1,check:1,empty:"emptyW",tag:it=>{const k=marks.find(x=>x.it===it);return k&&k.title}});
 const lst=$(".list",ws),r0=g2.render;
 const updSel=()=>{$("#sel").textContent=g2.sel&&g2.items.includes(g2.sel)?tx("picked",g2.items.indexOf(g2.sel)+1):tx("noSel")};
+const hist=[],H={p:-1};
+const snapS=()=>JSON.stringify({i:g2.items.map(x=>[x.src,x.i,x.rot]),k:marks.map(k=>[k.title,g2.items.indexOf(k.it)])});
 g2.render=()=>{
   for(let i=marks.length;i--;)if(!g2.items.includes(marks[i].it))marks.splice(i,1);
+  g2.chosen.forEach(x=>{if(!g2.items.includes(x))g2.chosen.delete(x)});
+  const s=snapS();if(s!==hist[H.p]){hist.length=H.p+1;hist.push(s);if(hist.length>100)hist.shift();H.p=hist.length-1}
   r0();rows(lst,marks,x=>tx("bmRow",x.title,g2.items.indexOf(x.it)+1),()=>g2.render());updSel();
+  $("#undo").disabled=H.p<1;$("#redo").disabled=H.p>=hist.length-1;
+  $("#tn").textContent=g2.chosen.size?tx("nSel",g2.chosen.size):"";
+  $$("#tb [data-act]").forEach(x=>x.disabled=!g2.chosen.size);
 };
 g2.render();
 
@@ -355,18 +367,44 @@ const addMark=()=>{
 $("#addm").onclick=addMark;
 $(".mt",ws).onkeydown=e=>{if(e.key==="Enter")addMark()};
 
-$(".go",ws).onclick=async()=>{
-  try{
-    if(!g2.items.length)throw tx("finalEmpty");
-    const doc=await build(g2.items);
-    if(marks.length)outline(doc,marks.map(k=>({title:k.title,page:g2.items.indexOf(k.it)+1})).sort((a,b)=>a.page-b.page));
-    const bytes=await doc.save(),def=m.length===1?base(srcs[m[0]])+tx("modSuf"):tx("mergeName"),fn=addPdf($(".name",ws).value||def);
-    if(!dl){say(ws,tx("noDl"),1);return}
-    await dl.save({filename:fn,data:bytes});say(ws,tx("done",fn));
-  }catch(e){
-    say(ws,typeof e==="string"?e:(e&&e.code==="declined"?tx("cancelled"):(e&&e.code?tx("saveFail",e.code):tx("bad"))),1);
-  }
-};
+const fail=e=>say(ws,typeof e==="string"?e:(e&&e.code==="declined"?tx("cancelled"):(e&&e.code?tx("saveFail",e.code):tx("bad"))),1);
+const saveDoc=async(doc,fn)=>{const bytes=await doc.save();if(!dl){say(ws,tx("noDl"),1);return}await dl.save({filename:fn,data:bytes});say(ws,tx("done",fn))};
+const defName=()=>m.length===1?base(srcs[m[0]])+tx("modSuf"):tx("mergeName");
+const stem=()=>$(".name",ws).value.trim().replace(/\.pdf$/i,"")||defName();
+$(".go",ws).onclick=async()=>{try{
+  if(!g2.items.length)throw tx("finalEmpty");
+  const doc=await build(g2.items);
+  if(marks.length)outline(doc,marks.map(k=>({title:k.title,page:g2.items.indexOf(k.it)+1})).sort((a,b)=>a.page-b.page));
+  await saveDoc(doc,addPdf($(".name",ws).value||defName()));
+}catch(e){fail(e)}};
+const selItems=()=>g2.items.filter(x=>g2.chosen.has(x)),rotS=d=>{selItems().forEach(x=>x.rot=(x.rot+d)%360);g2.render()};
+const goH=d=>{const p=H.p+d;if(p<0||p>=hist.length)return;H.p=p;const o=JSON.parse(hist[p]);g2.items=o.i.map(a=>({src:a[0],i:a[1],rot:a[2]}));marks.length=0;o.k.forEach(k=>{if(g2.items[k[1]])marks.push({title:k[0],it:g2.items[k[1]]})});g2.sel=null;g2.chosen.clear();g2.render()};
+const parse=s=>{const r=new Set();s.split(/[,;\s]+/).forEach(p=>{const q=p.match(/^(\d+)(?:-(\d+))?$/);if(!q)return;let a=+q[1],b=+(q[2]||q[1]);if(a>b)[a,b]=[b,a];for(let k=a;k<=b;k++)if(k>=1&&k<=g2.items.length)r.add(g2.items[k-1])});return r};
+$("#undo").onclick=()=>goH(-1);$("#redo").onclick=()=>goH(1);
+$("#tall").onclick=()=>{g2.chosen=new Set(g2.items);g2.render()};
+$("#tnone").onclick=()=>{g2.chosen.clear();g2.render()};
+$("#trl").onclick=()=>rotS(270);$("#trr").onclick=()=>rotS(90);
+$("#tdup").onclick=()=>{g2.items=g2.items.flatMap(x=>g2.chosen.has(x)?[x,{src:x.src,i:x.i,rot:x.rot}]:[x]);g2.render()};
+$("#tst").onclick=()=>{const s=selItems();g2.items=[...s,...g2.items.filter(x=>!g2.chosen.has(x))];g2.render()};
+$("#ten").onclick=()=>{const s=selItems();g2.items=[...g2.items.filter(x=>!g2.chosen.has(x)),...s];g2.render()};
+$("#tdel").onclick=()=>{g2.items=g2.items.filter(x=>!g2.chosen.has(x));g2.render()};
+$("#text").onclick=async()=>{try{await saveDoc(await build(selItems()),addPdf(stem()+tx("extSuf")))}catch(e){fail(e)}};
+const rng=()=>{g2.chosen=parse($("#rng").value);g2.render()};
+$("#rngb").onclick=rng;$("#rng").onkeydown=e=>{if(e.key==="Enter")rng()};
+$("#spb").onclick=async()=>{try{
+  const n=Math.max(1,Math.floor(+$("#spn").value)||1);if(!g2.items.length)throw tx("finalEmpty");
+  const st=stem();let k=0;
+  for(let i=0;i<g2.items.length;i+=n){await saveDoc(await build(g2.items.slice(i,i+n)),addPdf(st+"-"+(++k)));await new Promise(r=>setTimeout(r,350))}
+}catch(e){fail(e)}};
+document.addEventListener("keydown",e=>{
+  if(!ov.hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase(),c=e.ctrlKey||e.metaKey;
+  if(c&&k==="z"){e.preventDefault();goH(e.shiftKey?1:-1)}
+  else if(c&&k==="y"){e.preventDefault();goH(1)}
+  else if(c&&k==="a"){e.preventDefault();$("#tall").click()}
+  else if((k==="delete"||k==="backspace")&&g2.chosen.size){e.preventDefault();$("#tdel").click()}
+  else if(k==="escape"&&g2.chosen.size)$("#tnone").click();
+});
 
 function applyLang(){
   document.documentElement.lang=lang;
